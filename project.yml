@@ -7,15 +7,15 @@ options:
 packages:
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
-    exactVersion: 2.9.4
+    exactVersion: 2.11.0
   VLCKit:
     url: https://code.videolan.org/videolan/VLCKit.git
-    exactVersion: 4.0.0-a25
+    exactVersion: 4.0.0-b1
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.2.2"
-    CURRENT_PROJECT_VERSION: "8"
+    MARKETING_VERSION: "0.3.0"
+    CURRENT_PROJECT_VERSION: "9"
     # A stable signing identity lets macOS remember privacy permissions between builds.
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     CODE_SIGN_IDENTITY: Apple Development
@@ -56,6 +56,10 @@ targets:
         SUAutomaticallyUpdate: false
         # Sandboxed apps install updates through Sparkle's installer service.
         SUEnableInstallerLauncherService: true
+        # Sparkle 2.11 hardening: a signed feed, checked before the update is unpacked, and DMG-only updates.
+        SURequireSignedFeed: true
+        SUVerifyUpdateBeforeExtraction: true
+        SUAllowsPackageUpdates: false
         NSHumanReadableCopyright: "© 2026 Jeff Evertse. GPL-3.0-or-later. Uses VLCKit (LGPL) and Inter (OFL); see Contents/Resources/Licenses."
         ATSApplicationFontsPath: Fonts
         NSLocalNetworkUsageDescription: Cone Player looks for media servers and shared folders on your network so you can play their videos and music.
@@ -66,6 +70,21 @@ targets:
             CFBundleTypeRole: Viewer
             LSHandlerRank: Alternate
             LSItemContentTypes: [public.movie, public.audio]
+        # Matroska isn't built into macOS; declare it so .mkv/.mka files are known media
+        # even when no other app on the Mac declares them.
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: org.matroska.mkv
+            UTTypeDescription: Matroska Video
+            UTTypeConformsTo: [public.movie]
+            UTTypeTagSpecification:
+              public.filename-extension: [mkv, mk3d]
+              public.mime-type: [video/x-matroska]
+          - UTTypeIdentifier: org.matroska.mka
+            UTTypeDescription: Matroska Audio
+            UTTypeConformsTo: [public.audio]
+            UTTypeTagSpecification:
+              public.filename-extension: [mka]
+              public.mime-type: [audio/x-matroska]
     entitlements:
       path: ConePlayer/ConePlayer.entitlements
       properties:

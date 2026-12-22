@@ -94,7 +94,7 @@ Both kinds of tests use their own preferences, so running them doesn't touch you
 
 ### Notes
 
-- Playback uses [VLCKit](https://code.videolan.org/videolan/VLCKit) 4.0.0-a25 via Swift Package Manager. VLCKit 4 is still pre-release.
+- Playback uses [VLCKit](https://code.videolan.org/videolan/VLCKit) 4.0.0-b1 via Swift Package Manager. VLCKit 4 is in beta.
 - Video uses VLC's `samplebufferdisplay` output (AVSampleBufferDisplayLayer). The default OpenGL output crashes on current macOS with this VLCKit build.
 - The music waveform is decorative; it doesn't come from the audio.
 

@@ -8,6 +8,7 @@ struct MediaItemTests {
         #expect(try #require(MediaItem(url: testFileURL("movie.mp4"))).kind == .video)
         #expect(try #require(MediaItem(url: testFileURL("Movie.MKV"))).kind == .video)
         #expect(try #require(MediaItem(url: testFileURL("song.flac"))).kind == .audio)
+        #expect(try #require(MediaItem(url: testFileURL("live.mka"))).kind == .audio)
     }
 
     @Test func rejectsNonMediaFiles() {

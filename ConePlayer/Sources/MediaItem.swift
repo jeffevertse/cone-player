@@ -26,6 +26,19 @@ struct MediaItem: Identifiable, Hashable, Sendable {
         self.init(url: streamURL, kind: .video, dateAdded: .now, folderPath: [])
     }
 
+    /// Formats VLC plays whose types macOS may not know (they only exist when some app
+    /// declares them), so the extension decides.
+    private static let fallbackKinds: [String: Kind] = ["mkv": .video, "mk3d": .video, "mka": .audio]
+
+    static func kind(ofExtension ext: String) -> Kind? {
+        if let type = UTType(filenameExtension: ext), !type.isDynamic {
+            if type.conforms(to: .movie) || type.conforms(to: .video) { return .video }
+            if type.conforms(to: .audio) { return .audio }
+            return nil
+        }
+        return fallbackKinds[ext]
+    }
+
     /// `root` is the library folder the file was found in; files opened directly have none.
     /// Non-file URLs become streams.
     init?(url: URL, root: URL? = nil) {
@@ -33,15 +46,7 @@ struct MediaItem: Identifiable, Hashable, Sendable {
             self.init(streamURL: url)
             return
         }
-        guard let type = UTType(filenameExtension: url.pathExtension.lowercased()) else { return nil }
-        let kind: Kind
-        if type.conforms(to: .movie) || type.conforms(to: .video) {
-            kind = .video
-        } else if type.conforms(to: .audio) {
-            kind = .audio
-        } else {
-            return nil
-        }
+        guard let kind = Self.kind(ofExtension: url.pathExtension.lowercased()) else { return nil }
         var folderPath: [String] = []
         if let root {
             let rootCount = root.standardizedFileURL.pathComponents.count

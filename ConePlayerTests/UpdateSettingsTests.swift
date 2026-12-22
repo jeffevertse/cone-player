@@ -21,6 +21,12 @@ struct UpdateSettingsTests {
         #expect(info["SUEnableInstallerLauncherService"] as? Bool == true)
     }
 
+    @Test func feedMustBeSignedAndUpdatesAreDMGOnly() {
+        #expect(info["SURequireSignedFeed"] as? Bool == true)
+        #expect(info["SUVerifyUpdateBeforeExtraction"] as? Bool == true)
+        #expect(info["SUAllowsPackageUpdates"] as? Bool == false)
+    }
+
     @Test @MainActor func updaterIsOffInTests() {
         #expect(!UpdateController().isAvailable)
     }

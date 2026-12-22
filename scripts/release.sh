@@ -28,7 +28,7 @@ archive=$out/ConePlayer.xcarchive
 app=$out/export/ConePlayer.app
 dmg=$out/ConePlayer-$version.dmg
 identity="Developer ID Application: Jeff Evertse (2C39YHVFA2)"
-sparkle_version=2.9.4
+sparkle_version=2.11.0
 feed_repo=jeffevertse/cone-player-releases
 feed_base=https://jeffevertse.github.io/cone-player-releases
 notes=release-notes/$version.html
@@ -108,12 +108,14 @@ fi
 
 if $publish; then
   echo "==> Publishing to the update feed"
-  tools=build/sparkle/bin
+  # One folder per version, so bumping sparkle_version fetches matching tools.
+  sparkle_dir=build/sparkle-$sparkle_version
+  tools=$sparkle_dir/bin
   if [[ ! -x $tools/generate_appcast ]]; then
-    mkdir -p build/sparkle
-    curl -sfL -o build/sparkle/Sparkle.tar.xz \
+    mkdir -p "$sparkle_dir"
+    curl -sfL -o "$sparkle_dir/Sparkle.tar.xz" \
       "https://github.com/sparkle-project/Sparkle/releases/download/$sparkle_version/Sparkle-$sparkle_version.tar.xz"
-    tar -xf build/sparkle/Sparkle.tar.xz -C build/sparkle ./bin/generate_appcast ./bin/sign_update ./bin/generate_keys
+    tar -xf "$sparkle_dir/Sparkle.tar.xz" -C "$sparkle_dir" ./bin/generate_appcast ./bin/sign_update ./bin/generate_keys
   fi
 
   pages=build/pages-checkout
@@ -130,6 +132,11 @@ if $publish; then
     --embed-release-notes --maximum-deltas 0 \
     "$pages/releases"
   mv "$pages/releases/appcast.xml" "$pages/appcast.xml"
+  # The app requires a signed feed (SURequireSignedFeed); never push one without a signature.
+  if ! grep -q "sparkle-signatures:" "$pages/appcast.xml"; then
+    echo "error: appcast.xml is not signed; not publishing" >&2
+    exit 1
+  fi
 
   # Stage everything generate_appcast touched, including files it moved.
   git -C "$pages" add -A
