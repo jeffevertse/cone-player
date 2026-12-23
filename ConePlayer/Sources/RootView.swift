@@ -58,6 +58,9 @@ struct RootView: View {
 private struct TopBar: View {
     @Environment(PlayerController.self) private var player
     @Environment(Navigation.self) private var navigation
+    /// In full screen the traffic lights are hidden, so the row needs no room for them and
+    /// is centred in the bar instead of lined up with them.
+    @State private var isFullScreen = false
 
     var body: some View {
         ZStack {
@@ -68,8 +71,8 @@ private struct TopBar: View {
                 .frame(maxWidth: 600)
 
             HStack(spacing: 7) {
-                // Room for the window's traffic-light buttons.
-                Color.clear.frame(width: 64, height: 1)
+                // Room for the window's traffic-light buttons, or the same margin as on the right.
+                Color.clear.frame(width: isFullScreen ? 7 : 64, height: 1)
                 AppMark()
                 // The Figma's "…" app menu is the macOS menu bar here (File › Open, Playback).
 
@@ -86,15 +89,23 @@ private struct TopBar: View {
                     }
                 }
                 Spacer()
-                IconButton("arrow.up.left.and.arrow.down.right", label: "Toggle Full Screen") {
+                IconButton(isFullScreen ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right",
+                           label: isFullScreen ? "Exit Full Screen" : "Enter Full Screen") {
                     NSApp.keyWindow?.toggleFullScreen(nil)
                 }
                 .padding(.trailing, 14)
             }
         }
-        .frame(height: Theme.titleRowHeight)
+        .frame(height: isFullScreen ? Theme.topBarHeight : Theme.titleRowHeight)
         .frame(height: Theme.topBarHeight, alignment: .top)
         .background(Theme.bar.opacity(0.95))
+        // "Will" rather than "did", so the bar changes as the full-screen animation starts.
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.willEnterFullScreenNotification)) { _ in
+            isFullScreen = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.willExitFullScreenNotification)) { _ in
+            isFullScreen = false
+        }
     }
 
     private var title: String {
