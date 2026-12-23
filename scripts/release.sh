@@ -132,9 +132,15 @@ if $publish; then
     --embed-release-notes --maximum-deltas 0 \
     "$pages/releases"
   mv "$pages/releases/appcast.xml" "$pages/appcast.xml"
-  # The app requires a signed feed (SURequireSignedFeed); never push one without a signature.
+  # The app requires a signed feed naming its bundle ID (SURequireSignedFeed,
+  # SURequireFeedBundleIdentifier); never push one that would be rejected.
   if ! grep -q "sparkle-signatures:" "$pages/appcast.xml"; then
     echo "error: appcast.xml is not signed; not publishing" >&2
+    exit 1
+  fi
+  bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")
+  if ! grep -q "<sparkle:bundleIdentifier>$bundle_id</sparkle:bundleIdentifier>" "$pages/appcast.xml"; then
+    echo "error: appcast.xml does not name $bundle_id; not publishing" >&2
     exit 1
   fi
 

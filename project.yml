@@ -14,8 +14,8 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "0.3.0"
-    CURRENT_PROJECT_VERSION: "9"
+    MARKETING_VERSION: "0.3.1"
+    CURRENT_PROJECT_VERSION: "10"
     # A stable signing identity lets macOS remember privacy permissions between builds.
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     CODE_SIGN_IDENTITY: Apple Development
@@ -58,6 +58,8 @@ targets:
         SUEnableInstallerLauncherService: true
         # Sparkle 2.11 hardening: a signed feed, checked before the update is unpacked, and DMG-only updates.
         SURequireSignedFeed: true
+        # Reject a signed feed made for another app (the feed's sparkle:bundleIdentifier must match).
+        SURequireFeedBundleIdentifier: true
         SUVerifyUpdateBeforeExtraction: true
         SUAllowsPackageUpdates: false
         NSHumanReadableCopyright: "© 2026 Jeff Evertse. GPL-3.0-or-later. Uses VLCKit (LGPL) and Inter (OFL); see Contents/Resources/Licenses."
