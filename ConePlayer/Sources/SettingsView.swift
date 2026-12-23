@@ -247,6 +247,19 @@ private struct AudioPane: View {
     }
 }
 
+private struct VideoEffectsSection: View {
+    @Binding var effects: VideoEffects
+    private let note = "Changing it while a video plays restarts VLC, so the picture blinks once."
+
+    var body: some View {
+        SettingsSection("Effects") {
+            SettingsRow("Negate colors", info: "Shows the video as a negative. \(note)") {
+                OnOffToggle(isOn: $effects.negatesColors, label: "Negate colors")
+            }
+        }
+    }
+}
+
 private struct SubtitlesPane: View {
     @Environment(SettingsStore.self) private var settings
 
@@ -413,6 +426,7 @@ private struct VideoPane: View {
             .disabled(!settings.isColorAdjustEnabled)
             .opacity(settings.isColorAdjustEnabled ? 1 : 0.5)
         }
+        VideoEffectsSection(effects: $settings.videoEffects)
     }
 }
 

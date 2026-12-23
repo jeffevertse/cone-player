@@ -58,6 +58,7 @@ struct ConePlayerApp: App {
                 .task {
                     settings.applyAppearance()
                     dialogs.attach(to: [player.vlcLibrary, VLCLibrary.shared()])
+                    player.onNewLibrary = { dialogs.attach(to: [$0]) }
                 }
                 .tint(Theme.accent)
                 .frame(minWidth: 960, minHeight: 600)

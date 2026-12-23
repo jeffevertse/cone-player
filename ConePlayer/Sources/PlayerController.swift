@@ -63,7 +63,7 @@ final class PlayerController {
     private let vlc: VLCQueue
 
     /// The VLC instance playback runs on, for attaching the login dialog provider.
-    let vlcLibrary: VLCLibrary
+    private(set) var vlcLibrary: VLCLibrary
     private var pollTask: Task<Void, Never>?
     /// The player's state as of the last poll.
     private var state: VLCMediaPlayerState = .stopped
@@ -92,9 +92,8 @@ final class PlayerController {
     init(settings: SettingsStore, history: PlaybackHistory) {
         self.settings = settings
         self.history = history
-        // VLC's OpenGL output asserts on recent macOS; the AVSampleBufferDisplayLayer
-        // output is what VLC 4 itself uses on Apple platforms.
-        let player = VLCMediaPlayer(options: ["--vout=samplebufferdisplay"])
+        instanceEffects = settings.videoEffects
+        let player = Self.makePlayer(effects: instanceEffects)
         vlcLibrary = player.libraryInstance
         vlc = VLCQueue(player: player)
         // Before anything plays, so no VLC thread is running yet.
@@ -114,7 +113,8 @@ final class PlayerController {
     // MARK: - Commands
 
     /// Plays `item`; `queue` is the list that previous/next walk through.
-    func play(_ item: MediaItem, in queue: [MediaItem]? = nil) {
+    /// `startingAt` starts at that point instead of where it was left, paused if `paused`.
+    func play(_ item: MediaItem, in queue: [MediaItem]? = nil, startingAt startPoint: Duration? = nil, paused: Bool = false) {
         saveProgress()
         beginAccess(to: item.url)
         // A file from Recent or a playlist that was saved without a bookmark, or that
@@ -154,7 +154,11 @@ final class PlayerController {
         generation += 1
         // (option, trusted): VLCMedia is made on VLC's queue, from these.
         var options: [(String, Bool)] = []
-        if settings.savesHistory, let resumePoint = history.resumePoint(for: item) {
+        if let startPoint {
+            let seconds = Double(startPoint.components.seconds) + Double(startPoint.components.attoseconds) / 1e18
+            options.append((":start-time=\(String(format: "%.2f", seconds))", false))
+            if paused { options.append((":start-paused", true)) }
+        } else if settings.savesHistory, let resumePoint = history.resumePoint(for: item) {
             switch settings.resumeMode {
             case .always:
                 options.append((":start-time=\(resumePoint.components.seconds)", false))
@@ -385,9 +389,52 @@ final class PlayerController {
 
     // MARK: - Settings
 
+    /// The video effects the current VLC instance was made with.
+    @ObservationIgnored private var instanceEffects = VideoEffects()
+    @ObservationIgnored private var effectsRestart: Task<Void, Never>?
+    /// Called with each new VLC instance, so its dialogs (logins, errors) are shown.
+    @ObservationIgnored var onNewLibrary: (VLCLibrary) -> Void = { _ in }
+
+    private static func makePlayer(effects: VideoEffects) -> VLCMediaPlayer {
+        // VLC's OpenGL output asserts on recent macOS; the AVSampleBufferDisplayLayer
+        // output is what VLC 4 itself uses on Apple platforms.
+        VLCMediaPlayer(options: ["--vout=samplebufferdisplay"] + effects.libraryOptions)
+    }
+
+    /// VLC only reads video filters when it starts: when they change, a new VLC
+    /// instance takes over, and what was playing continues where it was.
+    private func restartIfEffectsChanged() {
+        guard settings.videoEffects != instanceEffects else { return }
+        effectsRestart?.cancel()
+        effectsRestart = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled, let self, self.settings.videoEffects != self.instanceEffects else { return }
+            self.restartVLC()
+        }
+    }
+
+    private func restartVLC() {
+        let effects = settings.videoEffects
+        instanceEffects = effects
+        let item = current, queue = self.queue, wasPlaying = isPlaying, position = elapsed
+        saveProgress()
+        let player = Self.makePlayer(effects: effects)
+        vlcLibrary = player.libraryInstance
+        onNewLibrary(vlcLibrary)
+        // Before it plays, so no VLC thread is running yet.
+        player.drawable = videoView
+        player.delegate = delegateBridge
+        vlc.replace(with: player)
+        applySettings()
+        guard let item else { return }
+        // Back to where it was, rather than where it was last saved.
+        play(item, in: queue, startingAt: position, paused: !wasPlaying)
+    }
+
     /// Pushes the current settings into VLC. Delays and subtitle size only stick
     /// once a file is playing, so this also runs when playback starts.
     private func applySettings() {
+        restartIfEffectsChanged()
         let rate = Float(settings.playbackRate)
         let audioDelay = settings.audioDelay * 1000
         let subtitleDelay = settings.subtitleDelay * 1000
@@ -565,11 +612,28 @@ final class PlayerController {
 /// the main thread, and the app freezes. Here the main thread never waits for VLC.
 private final class VLCQueue: @unchecked Sendable {
     // Unchecked: after `init`, `player` is only used on `queue`. libvlc is thread-safe.
-    private let player: VLCMediaPlayer
+    private var player: VLCMediaPlayer
     private let queue = DispatchQueue(label: "com.jeffevertse.ConePlayer.vlc", qos: .userInitiated)
 
     init(player: VLCMediaPlayer) {
         self.player = player
+    }
+
+    /// Hands over to a new player (made with other start options), stopping the old one.
+    /// Releasing the old player waits for VLC's threads, which may need the main thread,
+    /// so it happens here, never on main.
+    func replace(with newPlayer: VLCMediaPlayer) {
+        // Unchecked like `player`: from here on it's only used on the queue.
+        nonisolated(unsafe) let newPlayer = newPlayer
+        queue.async {
+            let old = self.player
+            old.delegate = nil
+            old.stop()
+            old.drawable = nil
+            self.player = newPlayer
+            // Let the old one finish closing on this queue before it's released.
+            withExtendedLifetime(old) {}
+        }
     }
 
     /// Runs `work` after the calls queued before it, without waiting.

@@ -139,6 +139,11 @@ final class SettingsStore {
 
     // MARK: Controls
 
+    /// Negate colors (Settings › Video › Effects).
+    var videoEffects = VideoEffects() {
+        didSet { if videoEffects != oldValue { changed("videoEffects", (try? JSONEncoder().encode(videoEffects)) ?? Data()) } }
+    }
+
     /// Keyboard shortcuts, as changed in Settings › Controls.
     var shortcuts = ShortcutMap() {
         didSet { changed("shortcuts", (try? JSONEncoder().encode(shortcuts)) ?? Data()) }
@@ -213,6 +218,9 @@ final class SettingsStore {
         showsMiniplayer = defaults.object(forKey: "showsMiniplayer") as? Bool ?? showsMiniplayer
         controlsAutoHide = defaults.string(forKey: "controlsAutoHide").flatMap(ControlsAutoHide.init(rawValue:)) ?? .always
         controlsHideDelay = defaults.object(forKey: "controlsHideDelay") as? Int ?? controlsHideDelay
+        if let data = defaults.data(forKey: "videoEffects"), let saved = try? JSONDecoder().decode(VideoEffects.self, from: data) {
+            videoEffects = saved
+        }
         if let data = defaults.data(forKey: "shortcuts"), let saved = try? JSONDecoder().decode(ShortcutMap.self, from: data) {
             shortcuts = saved
         }
