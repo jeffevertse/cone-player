@@ -14,6 +14,7 @@ struct ConePlayerApp: App {
     @State private var library: MediaLibrary
     @State private var thumbnails = ThumbnailStore()
     @State private var navigation: Navigation
+    @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
 
     init() {
         let defaults = UITesting.isEnabled ? UITesting.freshDefaults() : .standard
@@ -30,7 +31,9 @@ struct ConePlayerApp: App {
     }
 
     var body: some Scene {
-        WindowGroup {
+        // One window, not a WindowGroup: there is one player, and a WindowGroup opens a
+        // new window for every file opened from Finder while the app is running.
+        Window("Cone Player", id: "main") {
             RootView()
                 .environment(player)
                 .environment(library)
@@ -54,7 +57,7 @@ struct ConePlayerApp: App {
                 ) { result in
                     if case .success(let urls) = result { open(urls) }
                 }
-                .onOpenURL { open([$0]) }
+                .modifier(FileOpenRouter(delegate: appDelegate, open: open))
                 .sheet(isPresented: $navigation.isOpeningStream) {
                     NetworkStreamSheet()
                         .environment(player)
@@ -135,6 +138,47 @@ struct ConePlayerApp: App {
         guard let first = items.first else { return }
         player.play(first, in: items)
         navigation.screen = .player
+    }
+}
+
+/// Receives files opened from Finder or the Dock. SwiftUI's `onOpenURL` gives a `Window`
+/// scene only the first file of a multi-file open, so the delegate takes them all at once.
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// Set once the main window exists; files opened before that wait in `pending`.
+    var handler: (([URL]) -> Void)? {
+        didSet {
+            guard let handler, !pending.isEmpty else { return }
+            handler(pending)
+            pending = []
+        }
+    }
+    private var pending: [URL] = []
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        if let handler { handler(urls) } else { pending += urls }
+    }
+
+    /// A single-window SwiftUI app quits when its window closes; keep running, as before,
+    /// so playback and the menu bar stay available.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        false
+    }
+}
+
+/// Connects the delegate to the player, and reopens the main window if it was closed.
+private struct FileOpenRouter: ViewModifier {
+    let delegate: AppDelegate
+    let open: ([URL]) -> Void
+    @Environment(\.openWindow) private var openWindow
+
+    func body(content: Content) -> some View {
+        content.onAppear {
+            delegate.handler = { urls in
+                openWindow(id: "main")
+                open(urls)
+            }
+        }
     }
 }
 

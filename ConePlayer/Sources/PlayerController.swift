@@ -112,6 +112,7 @@ final class PlayerController {
             isPlaying = false
             position = 0
             elapsed = .zero
+            duration = .zero
             resumeOffer = nil
             errorMessage = "Cone Player can't read “\(item.fileName)”. Open it again with File › Open to give it access."
             return
@@ -128,6 +129,7 @@ final class PlayerController {
         artwork = nil
         loadedArtworkURL = nil
         position = 0
+        duration = .zero
         hasStarted = false
         isAtEnd = false
         lastSaved = .zero
@@ -359,6 +361,13 @@ final class PlayerController {
         }
     }
 
+    /// From VLC's length event. Reading `media.length` while polling takes a lock in
+    /// libvlc (VLCKit 4 beta) that can hang the main thread when the media changes.
+    fileprivate func lengthChanged(_ milliseconds: Int64) {
+        guard current != nil else { return }
+        duration = .milliseconds(Int(milliseconds))
+    }
+
     private func refresh() {
         guard current != nil else { return }
         isPlaying = player.isPlaying
@@ -366,7 +375,6 @@ final class PlayerController {
             hasStarted = true
             applySettings()
         }
-        duration = .milliseconds(Int(player.media?.length.intValue ?? 0))
         if isAtEnd {
             elapsed = .zero
             position = 0
@@ -444,13 +452,18 @@ private extension PlayerController.Track {
     }
 }
 
-/// Receives VLCKit's recording callbacks (on VLC's threads) and forwards them to the
-/// main actor. Everything else is read by polling.
+/// Receives VLCKit's length and recording callbacks (on VLC's threads) and forwards them
+/// to the main actor. Everything else is read by polling.
 private final class PlayerDelegateBridge: NSObject, VLCMediaPlayerDelegate, @unchecked Sendable {
     private weak var controller: PlayerController?
 
     @MainActor init(controller: PlayerController) {
         self.controller = controller
+    }
+
+    @objc(mediaPlayerLengthChanged:)
+    func mediaPlayerLengthChanged(_ length: Int64) {
+        Task { @MainActor [weak controller] in controller?.lengthChanged(length) }
     }
 
     @objc(mediaPlayerStartedRecording:)
