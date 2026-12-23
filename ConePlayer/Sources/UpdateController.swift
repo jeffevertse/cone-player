@@ -26,7 +26,7 @@ final class UpdateController {
     @ObservationIgnored private var observations: [NSKeyValueObservation] = []
 
     /// Updates stay off in UI tests and unit tests, so tests never contact the feed.
-    init(enabled: Bool = !UITesting.isEnabled && ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil) {
+    init(enabled: Bool = !UITesting.isAnyTest) {
         isAvailable = enabled
         guard enabled else {
             controller = nil

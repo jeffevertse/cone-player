@@ -6,7 +6,7 @@ import VLCKit
 @MainActor
 @Observable
 final class PlayerController {
-    struct Track: Identifiable, Hashable {
+    struct Track: Identifiable, Hashable, Sendable {
         let id: String
         let name: String
         let isSelected: Bool
@@ -32,7 +32,8 @@ final class PlayerController {
     var position: Double = 0 {
         didSet {
             guard isScrubbing else { return }
-            player.position = position
+            let position = position
+            vlc.run { $0.position = position }
         }
     }
     var isScrubbing = false
@@ -58,13 +59,18 @@ final class PlayerController {
         return view
     }()
 
-    /// VLC's OpenGL output asserts on recent macOS; the AVSampleBufferDisplayLayer
-    /// output is what VLC 4 itself uses on Apple platforms.
-    private let player = VLCMediaPlayer(options: ["--vout=samplebufferdisplay"])
+    /// The VLC player, reached only through its queue: see `VLCQueue`.
+    private let vlc: VLCQueue
 
     /// The VLC instance playback runs on, for attaching the login dialog provider.
-    var vlcLibrary: VLCLibrary { player.libraryInstance }
+    let vlcLibrary: VLCLibrary
     private var pollTask: Task<Void, Never>?
+    /// The player's state as of the last poll.
+    private var state: VLCMediaPlayerState = .stopped
+    private(set) var audioTracks: [Track] = []
+    private(set) var subtitleTracks: [Track] = []
+    /// Raised whenever the media changes, so a poll that started before can be ignored.
+    private var generation = 0
     private var hasStarted = false
     /// Set when the last item finishes, so the bar shows 00:00:00 instead of VLC's final position.
     private var isAtEnd = false
@@ -82,6 +88,12 @@ final class PlayerController {
     init(settings: SettingsStore, history: PlaybackHistory) {
         self.settings = settings
         self.history = history
+        // VLC's OpenGL output asserts on recent macOS; the AVSampleBufferDisplayLayer
+        // output is what VLC 4 itself uses on Apple platforms.
+        let player = VLCMediaPlayer(options: ["--vout=samplebufferdisplay"])
+        vlcLibrary = player.libraryInstance
+        vlc = VLCQueue(player: player)
+        // Before anything plays, so no VLC thread is running yet.
         player.drawable = videoView
         player.delegate = delegateBridge
         settings.onChange = { [weak self] in self?.applySettings() }
@@ -104,7 +116,8 @@ final class PlayerController {
         // A file from Recent or a playlist that was saved without a bookmark, or that
         // moved, can't be read; say so instead of showing a silent black screen.
         guard item.isStream || FileManager.default.isReadableFile(atPath: item.url.path) else {
-            player.stop()
+            generation += 1
+            vlc.run { $0.stop() }
             if let queue { self.queue = queue }
             current = item
             displayTitle = item.title
@@ -118,10 +131,6 @@ final class PlayerController {
             return
         }
         if item.isStream && settings.keepsStreamsInRecent && settings.savesHistory { history.touch(item) }
-        guard let media = VLCMedia(url: item.url) else {
-            errorMessage = "Cone Player can't open \(item.fileName)."
-            return
-        }
         if let queue { self.queue = queue } else if !self.queue.contains(item) { self.queue = [item] }
         errorMessage = nil
         current = item
@@ -134,10 +143,17 @@ final class PlayerController {
         isAtEnd = false
         lastSaved = .zero
         resumeOffer = nil
+        isPlaying = false
+        state = .opening
+        audioTracks = []
+        subtitleTracks = []
+        generation += 1
+        // (option, trusted): VLCMedia is made on VLC's queue, from these.
+        var options: [(String, Bool)] = []
         if settings.savesHistory, let resumePoint = history.resumePoint(for: item) {
             switch settings.resumeMode {
             case .always:
-                media.addOption(":start-time=\(resumePoint.components.seconds)")
+                options.append((":start-time=\(resumePoint.components.seconds)", false))
             case .ask:
                 resumeOffer = resumePoint
             case .never:
@@ -145,50 +161,66 @@ final class PlayerController {
             }
         }
         if item.isStream {
-            media.addOption(":network-caching=\(Int(settings.networkCaching))")
+            options.append((":network-caching=\(Int(settings.networkCaching))", false))
         }
         if !settings.hardwareDecoding {
             // Pick FFmpeg's decoder instead of VideoToolbox, without its hardware path.
             // Neither option is on VLC's list of options a file may set, so they have
             // to be added as trusted or they're silently ignored.
-            media.addOption(":codec=avcodec,any", withFlags: .trusted)
-            media.addOption(":no-hw-dec", withFlags: .trusted)
+            options.append((":codec=avcodec,any", true))
+            options.append((":no-hw-dec", true))
         }
         if !settings.preferredAudioLanguage.isEmpty {
-            media.addOption(":audio-language=\(settings.preferredAudioLanguage)")
+            options.append((":audio-language=\(settings.preferredAudioLanguage)", false))
         }
         if !settings.preferredSubtitleLanguage.isEmpty {
-            media.addOption(":sub-language=\(settings.preferredSubtitleLanguage)")
+            options.append((":sub-language=\(settings.preferredSubtitleLanguage)", false))
         }
-        player.media = media
-        player.audio?.volume = 100
-        player.play()
+        let url = item.url, fileName = item.fileName, sendableOptions = options
+        vlc.run { [weak self] player in
+            guard let media = VLCMedia(url: url) else {
+                Task { @MainActor in self?.errorMessage = "Cone Player can't open \(fileName)." }
+                return
+            }
+            for (option, trusted) in sendableOptions {
+                if trusted { media.addOption(option, withFlags: .trusted) } else { media.addOption(option) }
+            }
+            player.media = media
+            player.audio?.volume = 100
+            player.play()
+        }
     }
 
     /// Plays if paused or stopped (for the Play media key; Play/Pause toggles).
     func resume() {
-        if !player.isPlaying { togglePlayPause() }
+        if !isPlaying { togglePlayPause() }
     }
 
     func pause() {
-        if player.isPlaying { player.pause() }
+        vlc.run { if $0.isPlaying { $0.pause() } }
     }
 
     /// Jumps to an absolute time, e.g. from Control Center's scrubber.
     func seek(toSeconds seconds: Double) {
         guard current != nil else { return }
-        player.time = VLCTime(int: Int32(clamping: Int(max(seconds, 0) * 1000)))
+        let milliseconds = Int32(clamping: Int(max(seconds, 0) * 1000))
+        vlc.run { $0.time = VLCTime(int: milliseconds) }
     }
 
     func togglePlayPause() {
         guard current != nil else { return }
-        if player.isPlaying {
-            player.pause()
-        } else if player.state != .paused, let current {
-            // Finished or stopped: start the item again.
-            play(current)
-        } else {
-            player.play()
+        // Decided on VLC's queue, from the player's state at that moment.
+        vlc.run { [weak self] player in
+            if player.isPlaying {
+                player.pause()
+            } else if player.state != .paused {
+                // Finished or stopped: start the item again.
+                Task { @MainActor in
+                    if let self, let current = self.current { self.play(current) }
+                }
+            } else {
+                player.play()
+            }
         }
     }
 
@@ -197,8 +229,10 @@ final class PlayerController {
 
     func skip(by seconds: Int) {
         guard current != nil else { return }
-        let target = max(0, Int(player.time.intValue) + seconds * 1000)
-        player.time = VLCTime(int: Int32(clamping: target))
+        vlc.run { player in
+            let target = max(0, Int(player.time.intValue) + seconds * 1000)
+            player.time = VLCTime(int: Int32(clamping: target))
+        }
     }
 
     var hasNext: Bool { index.map { $0 + 1 < queue.count } ?? false }
@@ -212,7 +246,7 @@ final class PlayerController {
     /// Restarts the current item if it has played a few seconds, otherwise goes back one.
     func previous() {
         if elapsed > .seconds(3) || !hasPrevious {
-            player.position = 0
+            vlc.run { $0.position = 0 }
         } else if let index {
             play(queue[index - 1])
         }
@@ -221,7 +255,8 @@ final class PlayerController {
     /// Jumps to where the file was left off, from the resume banner.
     func acceptResume() {
         guard let offer = resumeOffer else { return }
-        player.time = VLCTime(int: Int32(clamping: Int(offer.components.seconds) * 1000))
+        let milliseconds = Int32(clamping: Int(offer.components.seconds) * 1000)
+        vlc.run { $0.time = VLCTime(int: milliseconds) }
         resumeOffer = nil
     }
 
@@ -256,7 +291,7 @@ final class PlayerController {
     func toggleRecording() {
         guard current != nil else { return }
         if isRecording {
-            player.stopRecording()
+            vlc.run { $0.stopRecording() }
         } else {
             let folder = Self.recordingsFolder
             do {
@@ -266,7 +301,8 @@ final class PlayerController {
                 return
             }
             savedRecording = nil
-            player.startRecording(atPath: folder.path)
+            let path = folder.path
+            vlc.run { $0.startRecording(atPath: path) }
         }
     }
 
@@ -285,10 +321,17 @@ final class PlayerController {
 
     func stop() {
         defer { nowPlaying.clear() }
-        if isRecording { player.stopRecording() }
+        let wasRecording = isRecording
         saveProgress()
-        player.stop()
-        beginAccess(to: nil)
+        generation += 1
+        vlc.run { player in
+            if wasRecording { player.stopRecording() }
+            player.stop()
+        }
+        // VLC's queue may still be reading the file: give up access after it's done.
+        let accessed = accessedURL
+        accessedURL = nil
+        if let accessed { vlc.run { _ in accessed.stopAccessingSecurityScopedResource() } }
         current = nil
         queue = []
     }
@@ -300,62 +343,80 @@ final class PlayerController {
     /// Pushes the current settings into VLC. Delays and subtitle size only stick
     /// once a file is playing, so this also runs when playback starts.
     private func applySettings() {
-        player.rate = Float(settings.playbackRate)
-        player.currentAudioPlaybackDelay = settings.audioDelay * 1000
-        player.currentVideoSubTitleDelay = settings.subtitleDelay * 1000
-        player.currentSubTitleFontScale = Float(settings.subtitleScale)
-        player.equalizer = settings.isEqualizerEnabled
-            ? Equalizer.make(preamp: settings.equalizerPreamp, bands: settings.equalizerBands)
+        let rate = Float(settings.playbackRate)
+        let audioDelay = settings.audioDelay * 1000
+        let subtitleDelay = settings.subtitleDelay * 1000
+        let subtitleScale = Float(settings.subtitleScale)
+        let equalizer = settings.isEqualizerEnabled ? (settings.equalizerPreamp, settings.equalizerBands) : nil
+        let deinterlace: VLCDeinterlace = switch settings.deinterlace {
+        case .automatic: .auto
+        case .on: .on
+        case .off: .off
+        }
+        let aspectRatio = settings.aspectRatio.isEmpty ? nil : settings.aspectRatio
+        let fit: VLCMediaPlayer.VideoFitMode = switch settings.videoFit {
+        case .fit: .smaller
+        case .fill: .larger
+        case .width: .width
+        case .height: .height
+        }
+        let colorAdjust = settings.isColorAdjustEnabled
+            ? [settings.brightness, settings.contrast, settings.saturation, settings.hue, settings.gamma]
             : nil
 
-        switch settings.deinterlace {
-        case .automatic: player.setDeinterlace(.auto, withFilter: "yadif")
-        case .on: player.setDeinterlace(.on, withFilter: "yadif")
-        case .off: player.setDeinterlace(.off, withFilter: "yadif")
-        }
-        player.videoAspectRatio = settings.aspectRatio.isEmpty ? nil : settings.aspectRatio
-        switch settings.videoFit {
-        case .fit: player.videoFitMode = .smaller
-        case .fill: player.videoFitMode = .larger
-        case .width: player.videoFitMode = .width
-        case .height: player.videoFitMode = .height
-        }
-        let adjust = player.adjustFilter
-        adjust.isEnabled = settings.isColorAdjustEnabled
-        if settings.isColorAdjustEnabled {
-            adjust.brightness.value = NSNumber(value: settings.brightness)
-            adjust.contrast.value = NSNumber(value: settings.contrast)
-            adjust.saturation.value = NSNumber(value: settings.saturation)
-            adjust.hue.value = NSNumber(value: settings.hue)
-            adjust.gamma.value = NSNumber(value: settings.gamma)
+        vlc.run { player in
+            player.rate = rate
+            player.currentAudioPlaybackDelay = audioDelay
+            player.currentVideoSubTitleDelay = subtitleDelay
+            player.currentSubTitleFontScale = subtitleScale
+            player.equalizer = equalizer.map { Equalizer.make(preamp: $0.0, bands: $0.1) }
+            player.setDeinterlace(deinterlace, withFilter: "yadif")
+            player.videoAspectRatio = aspectRatio
+            player.videoFitMode = fit
+            let adjust = player.adjustFilter
+            adjust.isEnabled = colorAdjust != nil
+            if let values = colorAdjust {
+                adjust.brightness.value = NSNumber(value: values[0])
+                adjust.contrast.value = NSNumber(value: values[1])
+                adjust.saturation.value = NSNumber(value: values[2])
+                adjust.hue.value = NSNumber(value: values[3])
+                adjust.gamma.value = NSNumber(value: values[4])
+            }
         }
     }
 
     // MARK: - Tracks
 
-    var audioTracks: [Track] { player.audioTracks.map(Track.init) }
-    var subtitleTracks: [Track] { player.textTracks.map(Track.init) }
-
     func selectAudioTrack(_ id: String) {
-        player.audioTracks.first { $0.trackId == id }?.isSelectedExclusively = true
+        vlc.run { player in
+            player.audioTracks.first { $0.trackId == id }?.isSelectedExclusively = true
+        }
     }
 
     func selectSubtitleTrack(_ id: String?) {
-        guard let id else {
-            player.deselectAllTextTracks()
-            return
+        vlc.run { player in
+            guard let id else {
+                player.deselectAllTextTracks()
+                return
+            }
+            player.textTracks.first { $0.trackId == id }?.isSelectedExclusively = true
         }
-        player.textTracks.first { $0.trackId == id }?.isSelectedExclusively = true
     }
 
     // MARK: - State sync
 
-    /// VLCKit's delegate callbacks arrive off the main thread; polling a few
-    /// times a second keeps the UI in sync without crossing isolation domains.
+    /// VLCKit's delegate callbacks arrive off the main thread; polling a few times a
+    /// second keeps the UI in sync. The player is read on VLC's queue, then the
+    /// snapshot is applied here, so the main thread never waits for VLC.
     private func startPolling() {
+        let vlc = vlc
         pollTask = Task { [weak self] in
             while !Task.isCancelled {
-                self?.refresh()
+                if let generation = self?.generation, self?.current != nil {
+                    let snapshot = await vlc.read(PlayerSnapshot.init)
+                    // Ignore it if the media changed while it was being read.
+                    if self?.generation == generation { self?.refresh(with: snapshot) }
+                }
                 try? await Task.sleep(for: .milliseconds(250))
             }
         }
@@ -368,9 +429,13 @@ final class PlayerController {
         duration = .milliseconds(Int(milliseconds))
     }
 
-    private func refresh() {
+    private func refresh(with snapshot: PlayerSnapshot) {
         guard current != nil else { return }
-        isPlaying = player.isPlaying
+        let startGeneration = generation
+        state = snapshot.state
+        if audioTracks != snapshot.audioTracks { audioTracks = snapshot.audioTracks }
+        if subtitleTracks != snapshot.subtitleTracks { subtitleTracks = snapshot.subtitleTracks }
+        isPlaying = snapshot.isPlaying
         if isPlaying && !hasStarted {
             hasStarted = true
             applySettings()
@@ -379,8 +444,8 @@ final class PlayerController {
             elapsed = .zero
             position = 0
         } else {
-            elapsed = .milliseconds(Int(player.time.intValue))
-            if !isScrubbing { position = player.position }
+            elapsed = .milliseconds(snapshot.milliseconds)
+            if !isScrubbing { position = snapshot.position }
         }
         if isPlaying && (elapsed - lastSaved > .seconds(5) || elapsed < lastSaved) {
             saveProgress()
@@ -389,13 +454,13 @@ final class PlayerController {
         if resumeOffer != nil && elapsed > .seconds(10) {
             resumeOffer = nil
         }
-        if player.state == .error {
+        if state == .error {
             errorMessage = "Playback failed."
-        } else if hasStarted && !isPlaying && player.state != .paused && player.state != .opening {
+        } else if hasStarted && !isPlaying && state != .paused && state != .opening {
             hasStarted = false
             // VLC also stops when a file or stream fails part-way. Only a stop near the
             // end (or the end of a live stream, which has no length) counts as finished.
-            let reachedEnd = duration == .zero || player.position >= 0.9 || duration - elapsed < .seconds(3)
+            let reachedEnd = duration == .zero || snapshot.position >= 0.9 || duration - elapsed < .seconds(3)
             if reachedEnd {
                 if let current, duration > .zero, settings.savesHistory { history.markFinished(current) }
                 if hasNext && settings.autoPlayNext {
@@ -407,7 +472,8 @@ final class PlayerController {
                 errorMessage = "Playback stopped unexpectedly. The file may be damaged or the stream unavailable."
             }
         }
-        refreshMetadata()
+        // If that started the next item, the snapshot's metadata is the previous item's.
+        if generation == startGeneration { refreshMetadata(snapshot) }
         nowPlaying.update()
     }
 
@@ -434,15 +500,69 @@ final class PlayerController {
         )
     }
 
-    private func refreshMetadata() {
-        guard let meta = player.media?.metaData, let current else { return }
-        if let title = meta.title, !title.isEmpty, title != current.fileName {
-            displayTitle = [meta.artist, title].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " - ")
+    private func refreshMetadata(_ snapshot: PlayerSnapshot) {
+        guard let current else { return }
+        if let title = snapshot.title, !title.isEmpty, title != current.fileName {
+            displayTitle = [snapshot.artist, title].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " - ")
         }
-        if let url = meta.artworkURL, url != loadedArtworkURL {
+        if let url = snapshot.artworkURL, url != loadedArtworkURL {
             loadedArtworkURL = url
             artwork = NSImage(contentsOf: url)
         }
+    }
+}
+
+/// Runs every call to the VLC player on one serial queue, never on the main thread.
+///
+/// When video starts, VLC's video output attaches to `videoView` by waiting for the main
+/// thread (`dispatch_sync`) while it holds locks the player's own calls need. A VLC call
+/// made on the main thread at that moment waits for that lock, the video output waits for
+/// the main thread, and the app freezes. Here the main thread never waits for VLC.
+private final class VLCQueue: @unchecked Sendable {
+    // Unchecked: after `init`, `player` is only used on `queue`. libvlc is thread-safe.
+    private let player: VLCMediaPlayer
+    private let queue = DispatchQueue(label: "com.jeffevertse.ConePlayer.vlc", qos: .userInitiated)
+
+    init(player: VLCMediaPlayer) {
+        self.player = player
+    }
+
+    /// Runs `work` after the calls queued before it, without waiting.
+    func run(_ work: @escaping @Sendable (VLCMediaPlayer) -> Void) {
+        queue.async { work(self.player) }
+    }
+
+    /// Reads from the player on the queue; the caller awaits without blocking a thread.
+    func read<T: Sendable>(_ work: @escaping @Sendable (VLCMediaPlayer) -> T) async -> T {
+        await withCheckedContinuation { continuation in
+            queue.async { continuation.resume(returning: work(self.player)) }
+        }
+    }
+}
+
+/// What a poll reads from VLC, copied so it can travel to the main actor.
+private struct PlayerSnapshot: Sendable {
+    let isPlaying: Bool
+    let state: VLCMediaPlayerState
+    let milliseconds: Int
+    let position: Double
+    let title: String?
+    let artist: String?
+    let artworkURL: URL?
+    let audioTracks: [PlayerController.Track]
+    let subtitleTracks: [PlayerController.Track]
+
+    init(_ player: VLCMediaPlayer) {
+        isPlaying = player.isPlaying
+        state = player.state
+        milliseconds = Int(player.time.intValue)
+        position = Double(player.position)
+        let meta = player.media?.metaData
+        title = meta?.title
+        artist = meta?.artist
+        artworkURL = meta?.artworkURL
+        audioTracks = player.audioTracks.map(PlayerController.Track.init)
+        subtitleTracks = player.textTracks.map(PlayerController.Track.init)
     }
 }
 

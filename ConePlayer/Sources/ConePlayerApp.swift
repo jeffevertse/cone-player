@@ -17,11 +17,11 @@ struct ConePlayerApp: App {
     @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
 
     init() {
-        let defaults = UITesting.isEnabled ? UITesting.freshDefaults() : .standard
+        let defaults = UITesting.isAnyTest ? UITesting.freshDefaults() : .standard
         let settings = SettingsStore(defaults: defaults)
         _settings = State(initialValue: settings)
         _playlists = State(initialValue: PlaylistStore(defaults: defaults))
-        _library = State(initialValue: MediaLibrary(defaults: defaults, includesStandardFolders: !UITesting.isEnabled))
+        _library = State(initialValue: MediaLibrary(defaults: defaults, includesStandardFolders: !UITesting.isAnyTest))
         let navigation = Navigation()
         navigation.section = settings.startScreen
         _navigation = State(initialValue: navigation)
@@ -186,6 +186,11 @@ private struct FileOpenRouter: ViewModifier {
 /// its own and skips Movies/Music, so tests are repeatable and never touch real data.
 enum UITesting {
     static let isEnabled = ProcessInfo.processInfo.arguments.contains("-UITesting")
+    /// The app is the host for the unit tests, which run inside it.
+    static let isHostingUnitTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    /// Either kind of test: start from empty preferences and don't scan Movies/Music. Reading
+    /// Music makes macOS ask for media library access, and tests would wait for an answer.
+    static var isAnyTest: Bool { isEnabled || isHostingUnitTests }
 
     static func freshDefaults() -> UserDefaults {
         let suite = "com.jeffevertse.ConePlayer.UITesting"
