@@ -22,6 +22,8 @@ settings:
     CODE_SIGN_STYLE: Automatic
     DEVELOPMENT_TEAM: 2C39YHVFA2
     ENABLE_HARDENED_RUNTIME: YES
+    # Apple silicon only (since 0.4.0); Intel Macs stay on 0.3.4.
+    ARCHS: arm64
 targets:
   ConePlayer:
     type: application
@@ -38,11 +40,27 @@ targets:
     dependencies:
       - package: VLCKit
       - package: Sparkle
+    postBuildScripts:
+      # VLCKit comes as a universal binary, and Xcode embeds prebuilt frameworks as they
+      # are. Removing its Intel slice halves the app (about 60 MB).
+      - name: Remove VLCKit's Intel code
+        basedOnDependencyAnalysis: false
+        script: |
+          set -euo pipefail
+          framework="$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH/VLCKit.framework"
+          binary="$framework/Versions/A/VLCKit"
+          if lipo -archs "$binary" | grep -q x86_64; then
+            lipo "$binary" -remove x86_64 -output "$binary"
+            if [ "${CODE_SIGNING_ALLOWED:-YES}" = YES ] && [ -n "${EXPANDED_CODE_SIGN_IDENTITY:-}" ]; then
+              codesign --force --sign "$EXPANDED_CODE_SIGN_IDENTITY" --preserve-metadata=identifier,flags "$framework"
+            fi
+          fi
     info:
       path: ConePlayer/Info.plist
       properties:
         CFBundleName: Cone Player
         CFBundleDisplayName: Cone Player
+        LSArchitecturePriority: [arm64]
         # Read from the build settings above, so a version bump only touches one place.
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)

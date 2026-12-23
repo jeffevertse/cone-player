@@ -48,7 +48,7 @@ Colors, sizes and typography come from the Figma file via its API; the tokens li
 
 ## Building
 
-Requirements: macOS 15+, Xcode 26+, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+Requirements: a Mac with Apple silicon and macOS 15+, Xcode 26+, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). Cone Player is Apple silicon only from 0.4.0: VLCKit's Intel code made up more than half the app. Intel Macs can keep using 0.3.4, the last universal version, and the update feed doesn't offer them later versions.
 
 ```bash
 xcodegen generate

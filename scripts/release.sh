@@ -83,7 +83,7 @@ create_github_release() {
   {
     echo "## Download"
     echo
-    echo "**ConePlayer-$version.dmg**: signed with Developer ID and notarized by Apple. Requires macOS 15 or later. If you have 0.2.0 or later, choose *Cone Player › Check for Updates…* to update in-app."
+    echo "**ConePlayer-$version.dmg**: signed with Developer ID and notarized by Apple. Requires a Mac with Apple silicon and macOS 15 or later (Intel Macs can keep using 0.3.4). If you have 0.2.0 or later, choose *Cone Player › Check for Updates…* to update in-app."
     echo
     echo "SHA-256: \`$sha\`"
     echo
@@ -155,6 +155,13 @@ publish_feed() {
   $tools/sign_update --account cone-player "$appcast"
   $tools/sign_update --account cone-player --verify "$appcast"
 
+  # The app is Apple silicon only: its entry must say so, or Sparkle would offer it to
+  # Intel Macs that can't run it.
+  if ! perl -0ne 'exit !(/<item>(?:(?!<\/item>).)*?<sparkle:shortVersionString>\Q'"$version"'\E<(?:(?!<\/item>).)*?<sparkle:hardwareRequirements>arm64</s)' "$appcast"; then
+    echo "error: the $version entry in appcast.xml doesn't require arm64; not publishing" >&2
+    exit 1
+  fi
+
   # The app requires a signed feed naming its bundle ID (SURequireSignedFeed,
   # SURequireFeedBundleIdentifier); never push one that would be rejected.
   if ! grep -q "sparkle-signatures:" "$appcast"; then
@@ -209,6 +216,16 @@ fi
 rm -rf "$archive" "$out/export" "$out/dmg" "$dmg"
 mkdir -p "$out"
 
+# A rejected profile (for example a new developer agreement to accept) fails here,
+# not after the slow build.
+if $notarize; then
+  echo "==> Checking the notary profile"
+  if ! xcrun notarytool history --keychain-profile "ConePlayer" >/dev/null; then
+    echo "error: the \"ConePlayer\" notary profile doesn't work; if Apple reports 403, accept the new agreement at developer.apple.com" >&2
+    exit 1
+  fi
+fi
+
 echo "==> Generating project"
 xcodegen generate --quiet
 
@@ -236,6 +253,14 @@ if [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/I
   exit 1
 fi
 
+echo "==> Checking it's Apple silicon only"
+for binary in "$app/Contents/MacOS/ConePlayer" "$app/Contents/Frameworks/VLCKit.framework/Versions/A/VLCKit"; do
+  if [[ "$(lipo -archs "$binary")" != arm64 ]]; then
+    echo "error: ${binary#$app/} has $(lipo -archs "$binary"), not only arm64" >&2
+    exit 1
+  fi
+done
+
 echo "==> Verifying the app's signature"
 codesign --verify --deep --strict --verbose=2 "$app"
 codesign -dv --verbose=2 "$app" 2>&1 | grep -E "^(Authority=Developer ID Application|TeamIdentifier|Runtime Version|Timestamp)"
@@ -253,7 +278,8 @@ ln -s /Applications "$staging/Applications"
 # small and fail with "device full". It can also fail with "Resource busy", so retry.
 size_mb=$(( $(du -sm "$staging" | cut -f1) * 13 / 10 + 20 ))
 for attempt in 1 2 3; do
-  if hdiutil create -quiet -volname "Cone Player" -srcfolder "$staging" -size "${size_mb}m" -ov -format UDZO "$dmg"; then
+  # LZMA (ULMO, macOS 10.15+): about 28% smaller than the usual zlib (UDZO).
+  if hdiutil create -quiet -volname "Cone Player" -srcfolder "$staging" -size "${size_mb}m" -ov -format ULMO "$dmg"; then
     break
   elif [[ $attempt == 3 ]]; then
     echo "error: couldn't create the DMG" >&2
