@@ -17,6 +17,7 @@ struct PlayerScreen: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(.black)
+            .contextMenu { PlayerContextMenu() }
             .overlay(alignment: .bottom) {
                 if let message = player.errorMessage {
                     MessageBanner(text: message)
@@ -192,6 +193,81 @@ private struct RecordingBanner: View {
         .task(id: url) {
             try? await Task.sleep(for: .seconds(8))
             player.dismissSavedRecording()
+        }
+    }
+}
+
+/// The Figma's right-click menu on the video or cover: transport, then submenus for
+/// playback, video, audio and subtitles.
+private struct PlayerContextMenu: View {
+    @Environment(PlayerController.self) private var player
+    @Environment(Navigation.self) private var navigation
+
+    private static let speeds: [Double] = [0.5, 0.75, 1, 1.25, 1.5, 2]
+
+    var body: some View {
+        @Bindable var settings = player.settings
+        Button(player.isPlaying ? "Pause" : "Play") { player.togglePlayPause() }
+        Button("Stop") {
+            player.stop()
+            navigation.screen = .library
+        }
+        Button("Previous") { player.previous() }
+        Button("Next") { player.next() }
+            .disabled(!player.hasNext)
+        Button(player.isRecording ? "Stop Recording" : "Start Recording") { player.toggleRecording() }
+        Divider()
+
+        Menu("Playback") {
+            Button("Jump Forward \(settings.jumpInterval)s") { player.jumpForward() }
+            Button("Jump Back \(settings.jumpInterval)s") { player.jumpBack() }
+            Divider()
+            Picker("Speed", selection: $settings.playbackRate) {
+                ForEach(Self.speeds, id: \.self) { speed in
+                    Text(speed == 1 ? "Normal" : "\(speed.formatted())×").tag(speed)
+                }
+            }
+        }
+        if player.current?.kind == .video {
+            Menu("Video") {
+                Picker("Fit", selection: $settings.videoFit) {
+                    ForEach(SettingsStore.VideoFit.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.inline)
+                Divider()
+                Button("Toggle Full Screen") { NSApp.keyWindow?.toggleFullScreen(nil) }
+            }
+        }
+        Menu("Audio") {
+            trackToggles(player.audioTracks, empty: "No Audio Tracks") { player.selectAudioTrack($0) }
+            Divider()
+            Button(player.isMuted ? "Unmute" : "Mute") { player.toggleMute() }
+            Button("Volume Up") { player.volumeUp() }
+            Button("Volume Down") { player.volumeDown() }
+        }
+        if player.current?.kind == .video {
+            Menu("Subtitles") {
+                Toggle("Off", isOn: .init(
+                    get: { !player.subtitleTracks.contains(where: \.isSelected) },
+                    set: { _ in player.selectSubtitleTrack(nil) }
+                ))
+                trackToggles(player.subtitleTracks, empty: "No Subtitle Tracks") { player.selectSubtitleTrack($0) }
+            }
+        }
+        Divider()
+        Button("Show Library") { navigation.screen = .library }
+        Button("Open File…") { navigation.isImporting = true }
+        SettingsLink { Text("Settings…") }
+    }
+
+    @ViewBuilder private func trackToggles(
+        _ tracks: [PlayerController.Track], empty: String, select: @escaping (String) -> Void
+    ) -> some View {
+        if tracks.isEmpty {
+            Text(empty)
+        }
+        ForEach(tracks) { track in
+            Toggle(track.name, isOn: .init(get: { track.isSelected }, set: { _ in select(track.id) }))
         }
     }
 }

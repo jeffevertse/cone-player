@@ -235,6 +235,16 @@ final class PlayerController {
         }
     }
 
+    /// Adds files to the end of the queue, skipping ones already in it. With nothing
+    /// playing, plays them.
+    func addToQueue(_ items: [MediaItem]) {
+        guard current != nil else {
+            if let first = items.first { play(first, in: items) }
+            return
+        }
+        for item in items where !queue.contains(item) { queue.append(item) }
+    }
+
     var hasNext: Bool { index.map { $0 + 1 < queue.count } ?? false }
     var hasPrevious: Bool { index.map { $0 > 0 } ?? false }
 

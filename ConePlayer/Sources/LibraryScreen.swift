@@ -1,16 +1,18 @@
 import SwiftUI
 
 struct LibraryScreen: View {
-    enum Sort: String, CaseIterable { case name = "Name", dateAdded = "Date Added" }
-
     @Environment(PlayerController.self) private var player
     @Environment(MediaLibrary.self) private var library
     @Environment(Navigation.self) private var navigation
     @Environment(PlaybackHistory.self) private var history
     @Environment(PlaylistStore.self) private var playlists
     @Environment(NetworkBrowser.self) private var browser
+    @Environment(MediaInfoStore.self) private var mediaInfo
     @State private var query = ""
-    @State private var sort: Sort = .name
+    /// The sort chosen in each section; unset means the section's default.
+    @State private var sorts: [LibrarySection: LibrarySort] = [:]
+    /// The file whose Properties sheet is open.
+    @State private var propertiesItem: MediaItem?
     /// Files waiting to go into a playlist that's being created.
     @State private var newPlaylistItems: [MediaItem]?
 
@@ -45,10 +47,35 @@ struct LibraryScreen: View {
         } else {
             visible = sectionItems
         }
-        switch sort {
-        case .name: return visible
-        case .dateAdded: return visible.sorted { $0.dateAdded > $1.dateAdded }
-        }
+        return sorted(visible)
+    }
+
+    // MARK: Sorting
+
+    /// Recent and playlists have an order of their own to keep.
+    private var hasOriginalOrder: Bool { section == .recent || section == .playlists }
+    /// Artist, album, track and disc are for music, not Videos.
+    private var offersMusicTags: Bool { section != .videos }
+
+    private var sortGroups: [[LibrarySort]] {
+        LibrarySort.groups(includesOriginal: hasOriginalOrder, includesMusicTags: offersMusicTags)
+    }
+
+    private var sort: LibrarySort {
+        let chosen = sorts[section] ?? (hasOriginalOrder ? .original : .titleAscending)
+        return sortGroups.joined().contains(chosen) ? chosen : .titleAscending
+    }
+
+    private var sortBinding: Binding<LibrarySort> {
+        Binding(get: { sort }, set: { sorts[section] = $0 })
+    }
+
+    private func sorted(_ items: [MediaItem]) -> [MediaItem] {
+        sort.sorted(items, isWatched: isWatched, info: { mediaInfo.info[$0.url] })
+    }
+
+    private func isWatched(_ item: MediaItem) -> Bool {
+        history.entry(for: item)?.isFinished == true
     }
 
     /// Subfolders of the current folder (none while searching).
@@ -99,6 +126,13 @@ struct LibraryScreen: View {
                 playlists.create(named: name, with: pending.items)
             }
         }
+        .sheet(item: $propertiesItem) { item in
+            PropertiesSheet(item: item)
+        }
+        // Artist, album, track and disc come from the files' tags, read when first needed.
+        .task(id: sort.needsInfo ? sectionItems.map(\.key) : []) {
+            if sort.needsInfo { await mediaInfo.load(sectionItems) }
+        }
     }
 
     // MARK: Toolbar
@@ -141,10 +175,14 @@ struct LibraryScreen: View {
 
             if !showsPlaylistList && !showsHome && !showsNetwork {
                 Menu {
-                    Picker("Sort By", selection: $sort) {
-                        ForEach(Sort.allCases, id: \.self) { Text(sortTitle($0)) }
+                    ForEach(Array(sortGroups.enumerated()), id: \.offset) { index, group in
+                        if index > 0 { Divider() }
+                        Picker("Sort By", selection: sortBinding) {
+                            ForEach(group) { Text(sortTitle($0)).tag($0) }
+                        }
+                        .pickerStyle(.inline)
+                        .labelsHidden()
                     }
-                    .pickerStyle(.inline)
                 } label: {
                     Image(systemName: "arrow.up.arrow.down")
                 }
@@ -166,12 +204,12 @@ struct LibraryScreen: View {
         .frame(height: 34)
     }
 
-    /// "Name" keeps a playlist's or Recent's own order, so say so.
-    private func sortTitle(_ sort: Sort) -> String {
+    /// Names the original order after what it is.
+    private func sortTitle(_ sort: LibrarySort) -> String {
         switch (sort, section) {
-        case (.name, .recent): "Recently Played"
-        case (.name, .playlists): "Playlist Order"
-        default: sort.rawValue
+        case (.original, .recent): "Recently Played"
+        case (.original, .playlists): "Playlist Order"
+        default: sort.title
         }
     }
 
@@ -202,7 +240,10 @@ struct LibraryScreen: View {
                 switch layout {
                 case .grid:
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 240), spacing: 20)], spacing: 40) {
-                        ForEach(folders) { folder in FolderCard(folder: folder) { navigation.showFolder(folder.path) } }
+                        ForEach(folders) { folder in
+                            FolderCard(folder: folder) { navigation.showFolder(folder.path) }
+                                .contextMenu { folderMenu(folder) }
+                        }
                         ForEach(items) { item in
                             MediaCard(item: item, isCurrent: item == player.current) { play(item) }
                                 .contextMenu { itemMenu(item) }
@@ -211,7 +252,10 @@ struct LibraryScreen: View {
                     .padding(.vertical, 20)
                 case .list:
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 20, alignment: .leading)], spacing: 10) {
-                        ForEach(folders) { folder in FolderRow(folder: folder) { navigation.showFolder(folder.path) } }
+                        ForEach(folders) { folder in
+                            FolderRow(folder: folder) { navigation.showFolder(folder.path) }
+                                .contextMenu { folderMenu(folder) }
+                        }
                         ForEach(items) { item in
                             MediaRow(item: item, isCurrent: item == player.current) { play(item) }
                                 .contextMenu { itemMenu(item) }
@@ -254,14 +298,14 @@ struct LibraryScreen: View {
 
     @ViewBuilder private func itemMenu(_ item: MediaItem) -> some View {
         Button("Play") { play(item) }
-        Menu("Add to Playlist") {
-            ForEach(playlists.playlists) { playlist in
-                Button(playlist.name) { playlists.add([item], to: playlist.id) }
-                    .disabled(playlist.id == openPlaylist?.id)
+        Button("Add to Queue") { player.addToQueue([item]) }
+        if !item.isStream {
+            Button(isWatched(item) ? "Mark as Unwatched" : "Mark as Watched") {
+                if isWatched(item) { history.markUnwatched(item) } else { history.markFinished(item) }
             }
-            if !playlists.playlists.isEmpty { Divider() }
-            Button("New Playlist…") { newPlaylistItems = [item] }
         }
+        addToPlaylistMenu([item])
+        Divider()
         if item.isStream {
             Button("Copy URL") {
                 NSPasteboard.general.clearContents()
@@ -270,6 +314,10 @@ struct LibraryScreen: View {
         } else {
             Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([item.url]) }
         }
+        if let source = libraryCopy(of: item) {
+            Button("Go to Folder") { goToFolder(of: source) }
+        }
+        Button("Properties…") { propertiesItem = item }
         if let playlist = openPlaylist {
             Divider()
             Button("Remove from Playlist", role: .destructive) { playlists.remove(item, from: playlist.id) }
@@ -278,6 +326,47 @@ struct LibraryScreen: View {
             Divider()
             Button("Remove from Recent", role: .destructive) { history.remove(item) }
         }
+    }
+
+    @ViewBuilder private func folderMenu(_ folder: Folder) -> some View {
+        let contents = sorted(folder.items)
+        Button("Play") { if let first = contents.first { playQueued(first, contents) } }
+        Button("Shuffle") {
+            let shuffled = contents.shuffled()
+            if let first = shuffled.first { playQueued(first, shuffled) }
+        }
+        Button("Add to Queue") { player.addToQueue(contents) }
+        addToPlaylistMenu(contents)
+        Divider()
+        if let url = folder.url {
+            Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+        }
+        Button("Rescan Library") { library.rescan() }
+    }
+
+    private func addToPlaylistMenu(_ items: [MediaItem]) -> some View {
+        Menu("Add to Playlist") {
+            ForEach(playlists.playlists) { playlist in
+                Button(playlist.name) { playlists.add(items, to: playlist.id) }
+                    .disabled(playlist.id == openPlaylist?.id)
+            }
+            if !playlists.playlists.isEmpty { Divider() }
+            Button("New Playlist…") { newPlaylistItems = items }
+        }
+    }
+
+    /// The item as found in Videos or Music, when it isn't already shown in its folder
+    /// (as it is when browsing that folder rather than searching).
+    private func libraryCopy(of item: MediaItem) -> MediaItem? {
+        guard !item.isStream, !(section.hasFolders && query.isEmpty) else { return nil }
+        let all = item.kind == .video ? library.videos : library.music
+        return all.first { $0 == item }
+    }
+
+    private func goToFolder(of item: MediaItem) {
+        query = ""
+        navigation.section = item.kind == .video ? .videos : .music
+        navigation.showFolder(item.folderPath)
     }
 
     private func playlistMenu(_ playlist: Playlist) -> some View {
@@ -314,6 +403,15 @@ struct Folder: Identifiable {
     /// Everything inside, including nested folders.
     let items: [MediaItem]
     var id: [String] { path }
+
+    /// The folder on disk, worked out from a file inside: its parent folder, then up one
+    /// level for each folder between this one and the file.
+    var url: URL? {
+        guard let item = items.first, item.url.isFileURL, item.folderPath.count >= path.count else { return nil }
+        var url = item.url.deletingLastPathComponent()
+        for _ in 0..<(item.folderPath.count - path.count) { url = url.deletingLastPathComponent() }
+        return url
+    }
 }
 
 /// "Videos ▶ Shows ▶ The Wand ▶ S01": each step but the last opens that folder.

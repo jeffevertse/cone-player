@@ -42,6 +42,8 @@ struct PlaylistList: View {
                     .frame(maxWidth: 520)
                     // Rename needs the name sheet, so it lives in the "…" menu only.
                     .contextMenu {
+                        PlaylistPlayButtons(playlist: playlist)
+                        Divider()
                         Button("Delete Playlist…", role: .destructive) { pendingDelete = playlist }
                     }
                 }
@@ -82,7 +84,31 @@ struct PlaylistList: View {
     }
 }
 
-/// Rename / Delete for a playlist, as a "…" menu button.
+/// Play, Shuffle and Add to Queue for a whole playlist, as in the Figma's playlist menu.
+struct PlaylistPlayButtons: View {
+    let playlist: Playlist
+    @Environment(PlaylistStore.self) private var playlists
+    @Environment(PlayerController.self) private var player
+    @Environment(Navigation.self) private var navigation
+
+    var body: some View {
+        let items = playlists.items(in: playlist.id)
+        Button("Play") { play(items) }
+            .disabled(items.isEmpty)
+        Button("Shuffle") { play(items.shuffled()) }
+            .disabled(items.isEmpty)
+        Button("Add to Queue") { player.addToQueue(items) }
+            .disabled(items.isEmpty)
+    }
+
+    private func play(_ items: [MediaItem]) {
+        guard let first = items.first else { return }
+        player.play(first, in: items)
+        navigation.screen = .player
+    }
+}
+
+/// Play, Rename and Delete for a playlist, as a "…" menu button.
 struct PlaylistActions<Label: View>: View {
     let playlist: Playlist
     @ViewBuilder let label: Label
@@ -94,6 +120,8 @@ struct PlaylistActions<Label: View>: View {
 
     var body: some View {
         Menu {
+            PlaylistPlayButtons(playlist: playlist)
+            Divider()
             Button("Rename…") { isRenaming = true }
             Button("Delete…", role: .destructive) { isConfirmingDelete = true }
         } label: {

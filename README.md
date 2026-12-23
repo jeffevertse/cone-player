@@ -22,7 +22,8 @@ Cone Player is an independent project. It is not affiliated with or endorsed by 
 - Local network: the Network section finds UPnP/DLNA servers, Windows (SMB) shares and Bonjour services, and lets you browse and play their files (asks for a user name and password when a share needs one, and can remember it in the Keychain)
 - Network streams: File › Open Network Stream… (⌘N) for http(s), HLS, rtsp, rtmp, udp, srt and more; the Network section lists recent streams
 - Home: Continue Watching, Recently Added and your playlists at a glance
-- Library of videos and music from `~/Movies`, `~/Music` and any folders you add in Settings › Library, browsable by folder with a breadcrumb and back/forward, as a grid or list, with Quick Look thumbnails, sorting and search
+- Library of videos and music from `~/Movies`, `~/Music` and any folders you add in Settings › Library, browsable by folder with a breadcrumb and back/forward, as a grid or list, with Quick Look thumbnails and search; sort by watched, date added, title, artist, album, track, disc or location
+- Right-click menus: files (Add to Queue, Mark as Watched, Add to Playlist, Go to Folder, Properties), folders (Play, Shuffle, Add to Queue), playlists (Play, Shuffle, Add to Queue) and the player (playback, video fit, audio and subtitle tracks)
 - Resume playback: remembers where you stopped, offers "You've watched till …" (or resumes automatically, per Settings), and shows progress bars and dimmed names for watched files
 - Recent: everything you've played, newest first, including files outside Movies/Music (kept reachable with security-scoped bookmarks)
 - Playlists: create, rename and delete; add files from the right-click menu; Play All plays the playlist in order

@@ -60,6 +60,16 @@ final class PlaybackHistory {
         save()
     }
 
+    /// Forgets how far the item was played but keeps it in Recent.
+    func markUnwatched(_ item: MediaItem) {
+        guard var entry = entries[item.key] else { return }
+        entry.seconds = 0
+        entry.progress = 0
+        entry.isFinished = false
+        entries[item.key] = entry
+        save()
+    }
+
     /// Marks an item as just opened. Used for streams, which may be live (no length)
     /// and so never get a progress entry.
     func touch(_ item: MediaItem) {

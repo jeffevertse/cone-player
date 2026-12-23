@@ -13,6 +13,7 @@ struct ConePlayerApp: App {
     @State private var updates = UpdateController()
     @State private var library: MediaLibrary
     @State private var thumbnails = ThumbnailStore()
+    @State private var mediaInfo = MediaInfoStore()
     @State private var navigation: Navigation
     @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
 
@@ -38,6 +39,7 @@ struct ConePlayerApp: App {
                 .environment(player)
                 .environment(library)
                 .environment(thumbnails)
+                .environment(mediaInfo)
                 .environment(navigation)
                 .environment(history)
                 .environment(playlists)
