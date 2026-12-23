@@ -82,13 +82,13 @@ Notarizing uses a Keychain profile named `ConePlayer`, created once with `xcrun 
 
 ### Tests
 
-Unit tests (Swift Testing) cover the media item model, playback history and resume rules, playlists, settings persistence and equalizer presets, folder navigation and stream address validation. Run them with ⌘U in Xcode, or:
+Unit tests (Swift Testing) cover the media item model, playback history and resume rules, playlists, settings persistence and equalizer presets, folder navigation, stream address validation, routing opened files to the window, and taking the duration from VLC's length event. Run them with ⌘U in Xcode, or:
 
 ```bash
 xcodebuild test -project ConePlayer.xcodeproj -scheme ConePlayer -destination 'platform=macOS'
 ```
 
-UI tests (XCUITest) launch the app and click through Home, the sidebar sections, creating a playlist, the network stream dialog and the Settings panes. They start the app with `-UITesting YES`, which makes it use separate, empty preferences and skip scanning Movies/Music.
+UI tests (XCUITest) launch the app and click through Home, the sidebar sections, creating a playlist, the network stream dialog and the Settings panes. They also open silent audio files in the running app, as Finder does, to check that they play in the one window and are queued, and they check the top bar's position in a window and in full screen. They start the app with `-UITesting YES`, which makes it use separate, empty preferences and skip scanning Movies/Music.
 
 Both kinds of tests use their own preferences, so running them doesn't touch your history, playlists or settings.
 

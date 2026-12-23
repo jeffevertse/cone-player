@@ -69,6 +69,7 @@ private struct TopBar: View {
                 .foregroundStyle(Theme.textSecondary)
                 .lineLimit(1)
                 .frame(maxWidth: 600)
+                .accessibilityIdentifier("topbar.title")
 
             HStack(spacing: 7) {
                 // Room for the window's traffic-light buttons, or the same margin as on the right.
@@ -93,12 +94,15 @@ private struct TopBar: View {
                            label: isFullScreen ? "Exit Full Screen" : "Enter Full Screen") {
                     NSApp.keyWindow?.toggleFullScreen(nil)
                 }
+                .accessibilityIdentifier("topbar.fullScreen")
                 .padding(.trailing, 14)
             }
         }
         .frame(height: isFullScreen ? Theme.topBarHeight : Theme.titleRowHeight)
         .frame(height: Theme.topBarHeight, alignment: .top)
         .background(Theme.bar.opacity(0.95))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("topbar")
         // "Will" rather than "did", so the bar changes as the full-screen animation starts.
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.willEnterFullScreenNotification)) { _ in
             isFullScreen = true

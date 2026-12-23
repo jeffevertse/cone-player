@@ -363,7 +363,7 @@ final class PlayerController {
 
     /// From VLC's length event. Reading `media.length` while polling takes a lock in
     /// libvlc (VLCKit 4 beta) that can hang the main thread when the media changes.
-    fileprivate func lengthChanged(_ milliseconds: Int64) {
+    func lengthChanged(_ milliseconds: Int64) {
         guard current != nil else { return }
         duration = .milliseconds(Int(milliseconds))
     }
