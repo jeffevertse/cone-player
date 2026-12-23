@@ -113,6 +113,22 @@ final class SettingsStore {
         }
     }
 
+    /// The welcome window has been shown (or this Mac used Cone Player before it existed).
+    var hasSeenOnboarding = false { didSet { changed("hasSeenOnboarding", hasSeenOnboarding) } }
+
+    /// Preferences an earlier version would have saved: their owner needs no welcome.
+    static func hasEarlierUse(_ defaults: UserDefaults) -> Bool {
+        ["playbackHistory", "playlists", "libraryFolders", "appearance", "startScreen", "libraryLayout"]
+            .contains { defaults.object(forKey: $0) != nil }
+    }
+
+    var accentColor: AccentColor = .orange {
+        didSet {
+            changed("accentColor", accentColor.rawValue)
+            CurrentAccent.shared.color = accentColor
+        }
+    }
+
     var startScreen: LibrarySection = .home { didSet { changed("startScreen", startScreen.rawValue) } }
     var libraryLayout: LibraryLayout = .grid { didSet { changed("libraryLayout", libraryLayout.rawValue) } }
     var showsMiniplayer = true { didSet { changed("showsMiniplayer", showsMiniplayer) } }
@@ -190,6 +206,8 @@ final class SettingsStore {
         hue = defaults.object(forKey: "hue") as? Double ?? hue
         gamma = defaults.object(forKey: "gamma") as? Double ?? gamma
         appearance = defaults.string(forKey: "appearance").flatMap(Appearance.init(rawValue:)) ?? .dark
+        hasSeenOnboarding = defaults.object(forKey: "hasSeenOnboarding") as? Bool ?? Self.hasEarlierUse(defaults)
+        accentColor = defaults.string(forKey: "accentColor").flatMap(AccentColor.init(rawValue:)) ?? .orange
         startScreen = defaults.string(forKey: "startScreen").flatMap(LibrarySection.init(rawValue:)) ?? .home
         libraryLayout = defaults.string(forKey: "libraryLayout").flatMap(LibraryLayout.init(rawValue:)) ?? .grid
         showsMiniplayer = defaults.object(forKey: "showsMiniplayer") as? Bool ?? showsMiniplayer

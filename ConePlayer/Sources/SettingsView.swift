@@ -284,6 +284,9 @@ private struct InterfacePane: View {
             SettingsRow("Theme", info: "Dark is the original design; System follows macOS.") {
                 SegmentedValues(selection: $settings.appearance, options: SettingsStore.Appearance.allCases) { $0.rawValue }
             }
+            SettingsRow("Accent color", info: "Buttons, progress and highlights. Orange is the original design.") {
+                AccentSwatches(selection: $settings.accentColor)
+            }
         }
         SettingsSection("Library") {
             SettingsRow("Start screen", info: "What the library shows when Cone Player opens.") {

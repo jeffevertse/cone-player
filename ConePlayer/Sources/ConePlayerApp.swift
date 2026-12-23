@@ -25,6 +25,9 @@ struct ConePlayerApp: App {
         _library = State(initialValue: MediaLibrary(defaults: defaults, includesStandardFolders: !UITesting.isAnyTest))
         let navigation = Navigation()
         navigation.section = settings.startScreen
+        // UI tests start from empty preferences, so they ask for the welcome explicitly.
+        let showsOnboarding = UITesting.isAnyTest ? ProcessInfo.processInfo.arguments.contains("-ShowOnboarding") : true
+        navigation.isShowingOnboarding = showsOnboarding && !settings.hasSeenOnboarding
         _navigation = State(initialValue: navigation)
         let history = PlaybackHistory(defaults: defaults)
         _history = State(initialValue: history)
@@ -60,6 +63,11 @@ struct ConePlayerApp: App {
                     if case .success(let urls) = result { open(urls) }
                 }
                 .modifier(FileOpenRouter(delegate: appDelegate, open: open))
+                .sheet(isPresented: $navigation.isShowingOnboarding) {
+                    OnboardingView()
+                        .environment(settings)
+                        .environment(library)
+                }
                 .sheet(isPresented: $navigation.isOpeningStream) {
                     NetworkStreamSheet()
                         .environment(player)
@@ -95,6 +103,9 @@ struct ConePlayerApp: App {
                     navigation.isSearchFocused = true
                 }
                 .keyboardShortcut(shortcuts.menuShortcut(for: .find))
+            }
+            CommandGroup(after: .help) {
+                Button("Welcome to Cone Player") { navigation.isShowingOnboarding = true }
             }
             CommandMenu("Playback") {
                 // Shortcuts without ⌘ or ⌃ (Space by default) are handled by KeyShortcutMonitor,

@@ -27,13 +27,15 @@ enum Theme {
     static let selectedText = Color(light: 0x111111, dark: 0xEAEAEA)
 
     // MARK: Accent
-    static let accent = Color(hex: 0xD37918)
-    /// Orange for text and small icons: darker in light mode so it stays readable (4.5:1).
-    static let accentText = Color(light: 0x9A4F00, dark: 0xD37918)
-    static let accentDim = Color(hex: 0xAB6314)                       // played waveform bars, thumbs
-    static let accentWell = Color(light: 0xF5DDC2, dark: 0x371F06)    // played part of the progress track
-    /// Text and glyphs on an orange button.
-    static let onAccent = Color(hex: 0x161616)
+    // The accent chosen in Settings › Interface (orange by default), from `CurrentAccent`.
+    @MainActor private static var palette: AccentPalette { CurrentAccent.shared.palette }
+    @MainActor static var accent: Color { Color(hex: palette.fill) }
+    /// For text and small icons: adjusted per appearance so it stays readable (4.5:1).
+    @MainActor static var accentText: Color { Color(light: palette.textLight, dark: palette.textDark) }
+    @MainActor static var accentDim: Color { Color(hex: palette.dim) }                     // played waveform bars, thumbs
+    @MainActor static var accentWell: Color { Color(light: palette.wellLight, dark: palette.wellDark) } // played part of the progress track
+    /// Text and glyphs on an accent-coloured button.
+    @MainActor static var onAccent: Color { Color(hex: palette.onFill) }
 
     /// VLC's volume ramp: green → yellow → orange → red (amplified).
     static let volumeGradient = Gradient(stops: [

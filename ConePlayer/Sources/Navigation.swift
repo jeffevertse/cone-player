@@ -69,4 +69,5 @@ final class Navigation {
     var isImporting = false
     var isSearchFocused = false
     var isOpeningStream = false
+    var isShowingOnboarding = false
 }

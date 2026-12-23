@@ -583,7 +583,7 @@ struct Thumbnail: View {
 }
 
 /// Name color: orange while playing, dimmed once watched (as in the Figma).
-private func nameColor(isCurrent: Bool, entry: PlaybackHistory.Entry?) -> Color {
+@MainActor private func nameColor(isCurrent: Bool, entry: PlaybackHistory.Entry?) -> Color {
     if isCurrent { return Theme.accentText }
     return entry?.isFinished == true ? Theme.textMuted : Theme.textPrimary
 }
