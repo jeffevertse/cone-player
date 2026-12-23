@@ -37,17 +37,19 @@ final class UpdateController {
         let updater = controller.updater
         checksAutomatically = updater.automaticallyChecksForUpdates
 
+        // KVO handlers aren't main-actor isolated, and SPUUpdater is, so they take each value
+        // from the change rather than reading the updater.
         observations = [
-            updater.observe(\.canCheckForUpdates, options: [.initial, .new]) { [weak self] updater, _ in
-                let value = updater.canCheckForUpdates
+            updater.observe(\.canCheckForUpdates, options: [.initial, .new]) { [weak self] _, change in
+                let value = change.newValue ?? false
                 Task { @MainActor in self?.canCheckForUpdates = value }
             },
-            updater.observe(\.lastUpdateCheckDate, options: [.initial, .new]) { [weak self] updater, _ in
-                let value = updater.lastUpdateCheckDate
+            updater.observe(\.lastUpdateCheckDate, options: [.initial, .new]) { [weak self] _, change in
+                let value = change.newValue ?? nil
                 Task { @MainActor in self?.lastUpdateCheckDate = value }
             },
-            updater.observe(\.automaticallyChecksForUpdates, options: [.new]) { [weak self] updater, _ in
-                let value = updater.automaticallyChecksForUpdates
+            updater.observe(\.automaticallyChecksForUpdates, options: [.new]) { [weak self] _, change in
+                guard let value = change.newValue else { return }
                 Task { @MainActor in self?.checksAutomatically = value }
             },
         ]

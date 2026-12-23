@@ -70,7 +70,7 @@ final class NowPlaying {
         if duration > 0 { info[MPMediaItemPropertyPlaybackDuration] = duration }
         if item.isStream && duration == 0 { info[MPNowPlayingInfoPropertyIsLiveStream] = true }
         if let artwork = player.artwork {
-            nonisolated(unsafe) let image = artwork
+            let image = artwork
             info[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
         }
         let center = MPNowPlayingInfoCenter.default()
