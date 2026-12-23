@@ -30,6 +30,7 @@ Cone Player is an independent project. It is not affiliated with or endorsed by 
 - Recording: the record button or ⌘R saves what's playing (files or streams) to Movies › Cone Player Recordings, without re-encoding
 - Floating miniplayer over the library with a live video preview
 - Player screens from the Figma: video, and "Player – Music" with blurred artwork and waveform progress bar
+- Controls hide while a video plays and the pointer rests (Settings › Interface: always, in full screen only or never, after 2–10 s); moving the pointer brings them back. Never while paused or with VoiceOver on
 - Control bar: previous/next through the library list, ±10s, play/pause, seek, VLC's 0–200% wedge volume, audio track and subtitle menus, queue
 - Light theme: Settings › Interface › Theme switches between Dark (the original design), Light and System
 - Settings (⌘,): Library (add folders, rescan), Privacy (history on/off, clear), Performance (hardware decoding), Recording, Keyboard Shortcuts, Interface (theme, start screen, grid/list, miniplayer), Video (fit, aspect ratio, deinterlace, color adjustments), Network (stream caching, keep streams in Recent), plus continue where you left off (Ask/Always/Never), playback speed, jump interval, auto-play next, audio and subtitle delay, subtitle size, preferred audio/subtitle language, and VLC's 10-band equalizer with presets

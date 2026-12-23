@@ -5,10 +5,15 @@ struct RootView: View {
     @Environment(MediaLibrary.self) private var library
     @Environment(Navigation.self) private var navigation
     @Environment(DialogCenter.self) private var dialogs
+    @State private var controls = ControlsVisibility()
 
     var body: some View {
         VStack(spacing: 0) {
             TopBar()
+                .opacity(controls.isHidden ? 0 : 1)
+                .allowsHitTesting(!controls.isHidden)
+                .accessibilityHidden(controls.isHidden)
+                .onHover { controls.pointer(isOver: "top", $0) }
             ZStack(alignment: .bottomTrailing) {
                 switch navigation.screen {
                 case .library:
@@ -28,6 +33,25 @@ struct RootView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(Theme.canvas)
+        .animation(.easeInOut(duration: 0.3), value: controls.isHidden)
+        .environment(controls)
+        .onAppear {
+            controls.startWatchingPointer()
+            controls.canHide = { [player, navigation] in
+                guard navigation.screen == .player, player.current?.kind == .video, player.isPlaying else { return false }
+                switch player.settings.controlsAutoHide {
+                case .always: break
+                case .fullScreenOnly: guard ControlsVisibility.isFullScreen else { return false }
+                case .never: return false
+                }
+                // VoiceOver users need the controls where they are.
+                return !NSWorkspace.shared.isVoiceOverEnabled && !ControlsVisibility.isShowingPopoverOrSheet
+            }
+            controls.delay = { [player] in .seconds(player.settings.controlsHideDelay) }
+        }
+        .onChange(of: player.isPlaying) { controls.activity() }
+        .onChange(of: navigation.screen) { controls.activity() }
+        .onChange(of: player.current) { controls.activity() }
         .ignoresSafeArea()
         .font(.inter(14))
         .foregroundStyle(Theme.textPrimary)

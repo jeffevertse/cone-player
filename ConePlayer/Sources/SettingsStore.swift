@@ -31,6 +31,12 @@ final class SettingsStore {
         case light = "Light"
     }
 
+    enum ControlsAutoHide: String, CaseIterable {
+        case always = "Always"
+        case fullScreenOnly = "In Full Screen Only"
+        case never = "Never"
+    }
+
     enum LibraryLayout: String, CaseIterable {
         case grid = "Grid"
         case list = "List"
@@ -110,6 +116,10 @@ final class SettingsStore {
     var startScreen: LibrarySection = .home { didSet { changed("startScreen", startScreen.rawValue) } }
     var libraryLayout: LibraryLayout = .grid { didSet { changed("libraryLayout", libraryLayout.rawValue) } }
     var showsMiniplayer = true { didSet { changed("showsMiniplayer", showsMiniplayer) } }
+    /// When the controls hide while a video plays and the pointer rests.
+    var controlsAutoHide: ControlsAutoHide = .always { didSet { changed("controlsAutoHide", controlsAutoHide.rawValue) } }
+    /// Seconds the pointer rests before the controls hide.
+    var controlsHideDelay = 3 { didSet { changed("controlsHideDelay", controlsHideDelay) } }
 
     // MARK: Privacy
 
@@ -176,6 +186,8 @@ final class SettingsStore {
         startScreen = defaults.string(forKey: "startScreen").flatMap(LibrarySection.init(rawValue:)) ?? .home
         libraryLayout = defaults.string(forKey: "libraryLayout").flatMap(LibraryLayout.init(rawValue:)) ?? .grid
         showsMiniplayer = defaults.object(forKey: "showsMiniplayer") as? Bool ?? showsMiniplayer
+        controlsAutoHide = defaults.string(forKey: "controlsAutoHide").flatMap(ControlsAutoHide.init(rawValue:)) ?? .always
+        controlsHideDelay = defaults.object(forKey: "controlsHideDelay") as? Int ?? controlsHideDelay
         networkCaching = defaults.object(forKey: "networkCaching") as? Double ?? networkCaching
         savesHistory = defaults.object(forKey: "savesHistory") as? Bool ?? savesHistory
         hardwareDecoding = defaults.object(forKey: "hardwareDecoding") as? Bool ?? hardwareDecoding

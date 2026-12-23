@@ -2,6 +2,7 @@ import SwiftUI
 
 struct PlayerScreen: View {
     @Environment(PlayerController.self) private var player
+    @Environment(ControlsVisibility.self) private var controls
 
     var body: some View {
         VStack(spacing: 0) {
@@ -34,6 +35,12 @@ struct PlayerScreen: View {
             .animation(.easeOut(duration: 0.25), value: player.resumeOffer)
 
             ControlBar()
+                .opacity(controls.isHidden ? 0 : 1)
+                .allowsHitTesting(!controls.isHidden)
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("controlbar")
+                .accessibilityHidden(controls.isHidden)
+                .onHover { controls.pointer(isOver: "bottom", $0) }
         }
     }
 }
@@ -202,6 +209,7 @@ private struct RecordingBanner: View {
 private struct PlayerContextMenu: View {
     @Environment(PlayerController.self) private var player
     @Environment(Navigation.self) private var navigation
+    @Environment(ControlsVisibility.self) private var controls
 
     private static let speeds: [Double] = [0.5, 0.75, 1, 1.25, 1.5, 2]
 
@@ -255,6 +263,10 @@ private struct PlayerContextMenu: View {
             }
         }
         Divider()
+        if player.current?.kind == .video {
+            Button("Hide Controls") { controls.hideNow() }
+                .disabled(!player.isPlaying)
+        }
         Button("Show Library") { navigation.screen = .library }
         Button("Open File…") { navigation.isImporting = true }
         SettingsLink { Text("Settings…") }

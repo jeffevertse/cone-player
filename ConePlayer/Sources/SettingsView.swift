@@ -301,6 +301,17 @@ private struct InterfacePane: View {
             SettingsRow("Show miniplayer while browsing", info: "Keeps what's playing visible in the corner of the library.") {
                 OnOffToggle(isOn: $settings.showsMiniplayer, label: "Show miniplayer while browsing")
             }
+            SettingsRow("Hide the controls", info: "While a video plays and the pointer rests. Move the pointer to bring them back.") {
+                Dropdown(
+                    selection: $settings.controlsAutoHide,
+                    options: SettingsStore.ControlsAutoHide.allCases.map { ($0, $0.rawValue) },
+                    label: "Hide the controls"
+                )
+            }
+            SettingsRow("Hide after", info: "How long the pointer rests first.") {
+                SegmentedValues(selection: $settings.controlsHideDelay, options: [2, 3, 5, 10]) { "\($0)s" }
+            }
+            .disabled(settings.controlsAutoHide == .never)
         }
     }
 }
