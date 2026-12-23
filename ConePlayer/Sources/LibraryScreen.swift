@@ -317,6 +317,11 @@ struct LibraryScreen: View {
         if let source = libraryCopy(of: item) {
             Button("Go to Folder") { goToFolder(of: source) }
         }
+        if item.kind == .video && !item.isStream {
+            Button("Add Subtitles…") {
+                navigation.subtitleRequest = SubtitleRequest(videos: [item], place: item.folderName)
+            }
+        }
         Button("Properties…") { propertiesItem = item }
         if let playlist = openPlaylist {
             Divider()
@@ -338,6 +343,12 @@ struct LibraryScreen: View {
         Button("Add to Queue") { player.addToQueue(contents) }
         addToPlaylistMenu(contents)
         Divider()
+        let videos = contents.filter { $0.kind == .video && !$0.isStream }
+        if !videos.isEmpty {
+            Button("Add Subtitles…") {
+                navigation.subtitleRequest = SubtitleRequest(videos: videos, place: folder.name)
+            }
+        }
         if let url = folder.url {
             Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
         }

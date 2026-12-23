@@ -65,6 +65,9 @@ struct RootView: View {
         .onChange(of: player.savedRecording) { _, url in
             if url != nil { library.rescan() }
         }
+        .sheet(item: Bindable(navigation).subtitleRequest) { request in
+            AddSubtitlesSheet(request: request)
+        }
         .sheet(item: Binding(get: { dialogs.current }, set: { if $0 == nil { dialogs.dismiss() } })) { dialog in
             VLCDialogSheet(dialog: dialog)
         }

@@ -14,6 +14,7 @@ struct ConePlayerApp: App {
     @State private var library: MediaLibrary
     @State private var thumbnails = ThumbnailStore()
     @State private var mediaInfo = MediaInfoStore()
+    @State private var subtitles: SubtitleStore
     @State private var navigation: Navigation
     @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
 
@@ -31,7 +32,11 @@ struct ConePlayerApp: App {
         _navigation = State(initialValue: navigation)
         let history = PlaybackHistory(defaults: defaults)
         _history = State(initialValue: history)
-        _player = State(initialValue: PlayerController(settings: settings, history: history))
+        let subtitles = SubtitleStore(defaults: defaults)
+        _subtitles = State(initialValue: subtitles)
+        let player = PlayerController(settings: settings, history: history)
+        player.attachedSubtitles = { item in subtitles.subtitles(for: item).map { $0.resolve() } }
+        _player = State(initialValue: player)
     }
 
     var body: some Scene {
@@ -43,6 +48,7 @@ struct ConePlayerApp: App {
                 .environment(library)
                 .environment(thumbnails)
                 .environment(mediaInfo)
+                .environment(subtitles)
                 .environment(navigation)
                 .environment(history)
                 .environment(playlists)

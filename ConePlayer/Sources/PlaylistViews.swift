@@ -99,6 +99,12 @@ struct PlaylistPlayButtons: View {
             .disabled(items.isEmpty)
         Button("Add to Queue") { player.addToQueue(items) }
             .disabled(items.isEmpty)
+        let videos = items.filter { $0.kind == .video && !$0.isStream }
+        if !videos.isEmpty {
+            Button("Add Subtitles…") {
+                navigation.subtitleRequest = SubtitleRequest(videos: videos, place: playlist.name)
+            }
+        }
     }
 
     private func play(_ items: [MediaItem]) {

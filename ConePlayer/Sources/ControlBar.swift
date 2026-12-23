@@ -3,6 +3,7 @@ import SwiftUI
 /// The 54pt control bar from the Figma: transport, time, progress, volume and track menus.
 struct ControlBar: View {
     @Environment(PlayerController.self) private var player
+    @Environment(Navigation.self) private var navigation
     @State private var isShowingQueue = false
 
     var body: some View {
@@ -49,7 +50,7 @@ struct ControlBar: View {
                 trackMenu("waveform", label: "Audio Track", tracks: player.audioTracks, allowsOff: false) {
                     player.selectAudioTrack($0 ?? "")
                 }
-                trackMenu("captions.bubble", label: "Subtitles", tracks: player.subtitleTracks, allowsOff: true) {
+                trackMenu("captions.bubble", label: "Subtitles", tracks: player.subtitleTracks, allowsOff: true, addFile: addSubtitleFile) {
                     player.selectSubtitleTrack($0)
                 }
                 IconButton("list.bullet", label: "Queue") { isShowingQueue.toggle() }
@@ -63,11 +64,18 @@ struct ControlBar: View {
         .disabled(player.current == nil)
     }
 
+    /// Add Subtitles for the video playing, or nothing for audio and streams.
+    private var addSubtitleFile: (() -> Void)? {
+        guard let current = player.current, current.kind == .video, !current.isStream else { return nil }
+        return { navigation.subtitleRequest = SubtitleRequest(videos: [current], place: current.folderName) }
+    }
+
     private func trackMenu(
         _ systemImage: String,
         label: String,
         tracks: [PlayerController.Track],
         allowsOff: Bool,
+        addFile: (() -> Void)? = nil,
         select: @escaping (String?) -> Void
     ) -> some View {
         Menu {
@@ -79,6 +87,10 @@ struct ControlBar: View {
             }
             if tracks.isEmpty {
                 Text("No \(label) Tracks")
+            }
+            if let addFile {
+                Divider()
+                Button("Add Subtitle File…", action: addFile)
             }
         } label: {
             Image(systemName: systemImage)
@@ -92,6 +104,7 @@ struct ControlBar: View {
         .foregroundStyle(Theme.textSecondary)
         .help(label)
         .accessibilityLabel(label)
+        .accessibilityIdentifier("controlbar.\(label)")
     }
 }
 

@@ -260,6 +260,12 @@ private struct PlayerContextMenu: View {
                     set: { _ in player.selectSubtitleTrack(nil) }
                 ))
                 trackToggles(player.subtitleTracks, empty: "No Subtitle Tracks") { player.selectSubtitleTrack($0) }
+                if let current = player.current, !current.isStream {
+                    Divider()
+                    Button("Add Subtitle File…") {
+                        navigation.subtitleRequest = SubtitleRequest(videos: [current], place: current.folderName)
+                    }
+                }
             }
         }
         Divider()
