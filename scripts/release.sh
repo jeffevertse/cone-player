@@ -3,13 +3,14 @@
 #
 #   scripts/release.sh              build, sign and verify (nothing leaves this Mac)
 #   scripts/release.sh --notarize   also submit the DMG to Apple's notary service and staple it
-#   scripts/release.sh --publish    notarize, then publish it to the in-app update feed
-#                                   (jeffevertse/cone-player-releases on GitHub Pages), tag
-#                                   the commit and create the GitHub Release with the DMG
-#   scripts/release.sh --github-release
-#                                   only tag and create the GitHub Release, for a DMG that
-#                                   --publish already built and put in the feed
+#   scripts/release.sh --publish    notarize, tag the commit, create the GitHub Release with
+#                                   the DMG, then publish the in-app update feed
+#                                   (jeffevertse/cone-player-releases on GitHub Pages)
+#   scripts/release.sh --feed       only publish the feed, for a version whose GitHub
+#                                   Release exists (to finish a --publish that stopped there)
 #
+# The feed's downloads are the DMGs on the GitHub Releases; the feed repository holds
+# only appcast.xml, so it doesn't grow with every release.
 # Publishing signs the feed with the Sparkle EdDSA key stored in the login Keychain
 # under the account "cone-player" (created once with Sparkle's generate_keys), and uses
 # release-notes/<version>.html as the notes shown in the update window.
@@ -21,13 +22,13 @@ cd "$(dirname "$0")/.."
 
 notarize=false
 publish=false
-github_release=false
+feed_only=false
 case "${1:-}" in
   --notarize) notarize=true ;;
-  --publish) notarize=true; publish=true; github_release=true ;;
-  --github-release) github_release=true ;;
+  --publish) notarize=true; publish=true ;;
+  --feed) feed_only=true ;;
   "") ;;
-  *) echo "usage: $0 [--notarize | --publish | --github-release]" >&2; exit 2 ;;
+  *) echo "usage: $0 [--notarize | --publish | --feed]" >&2; exit 2 ;;
 esac
 
 version=$(awk -F'"' '/MARKETING_VERSION/ { print $2; exit }' project.yml)
@@ -41,16 +42,17 @@ feed_repo=jeffevertse/cone-player-releases
 feed_base=https://jeffevertse.github.io/cone-player-releases
 notes=release-notes/$version.html
 source_repo=jeffevertse/cone-player
+bundle_id=com.jeffevertse.ConePlayer
 tag=v$version
 
-if ($publish || $github_release) && [[ ! -f "$notes" ]]; then
+if ($publish || $feed_only) && [[ ! -f "$notes" ]]; then
   echo "error: write the update notes in $notes first" >&2
   exit 1
 fi
 
-# Check everything the GitHub Release needs before building, so a release never stops
-# halfway with the feed published but no tag or GitHub Release.
-if $github_release; then
+# Check everything the GitHub Release needs before building, so a release doesn't stop
+# halfway after the slow part.
+if $publish; then
   echo "==> Checking the source repository"
   if [[ -n "$(git status --porcelain)" ]]; then
     echo "error: commit or stash your changes first; the release is tagged on HEAD" >&2
@@ -112,13 +114,94 @@ create_github_release() {
   echo "GitHub Release is live: https://github.com/$source_repo/releases/tag/$tag"
 }
 
-if $github_release && ! $publish; then
-  if [[ ! -f "$dmg" ]]; then
-    echo "error: $dmg doesn't exist; run --publish to build it" >&2
+# Publishes appcast.xml for this version and the two before it. generate_appcast signs
+# each DMG with the Keychain key; the download URLs then point at the GitHub Releases,
+# so the feed is signed again after that change.
+publish_feed() {
+  echo "==> Publishing to the update feed"
+  # One folder per version, so bumping sparkle_version fetches matching tools.
+  local sparkle_dir=build/sparkle-$sparkle_version
+  local tools=$sparkle_dir/bin
+  if [[ ! -x $tools/generate_appcast ]]; then
+    mkdir -p "$sparkle_dir"
+    curl -sfL -o "$sparkle_dir/Sparkle.tar.xz" \
+      "https://github.com/sparkle-project/Sparkle/releases/download/$sparkle_version/Sparkle-$sparkle_version.tar.xz"
+    tar -xf "$sparkle_dir/Sparkle.tar.xz" -C "$sparkle_dir" ./bin/generate_appcast ./bin/sign_update ./bin/generate_keys
+  fi
+
+  local pages=build/pages-checkout feed=$out/feed
+  rm -rf "$pages" "$feed"
+  gh repo clone "$feed_repo" "$pages" -- --quiet
+  mkdir -p "$feed"
+  # Start from the live feed so earlier entries keep their dates.
+  cp "$pages/appcast.xml" "$feed/appcast.xml"
+  # This version's DMG, and the published DMGs of the two versions before it (only the
+  # exact files on GitHub match their signatures).
+  cp "$dmg" "$feed/"
+  cp "$notes" "$feed/ConePlayer-$version.html"
+  local v
+  for v in $(grep -o '<sparkle:shortVersionString>[^<]*' "$feed/appcast.xml" | sed 's/.*>//' | grep -vxF "$version" | head -2); do
+    gh release download "v$v" -R "$source_repo" -p "ConePlayer-$v.dmg" -D "$feed"
+    cp "release-notes/$v.html" "$feed/ConePlayer-$v.html"
+  done
+
+  # No deltas (they'd need publishing too).
+  $tools/generate_appcast --account cone-player \
+    --download-url-prefix "https://github.com/$source_repo/releases/download/" \
+    --embed-release-notes --maximum-deltas 0 --maximum-versions 3 \
+    "$feed"
+  local appcast=$feed/appcast.xml
+  perl -pi -e 's{url="[^"]*/ConePlayer-([0-9][^"/]*)\.dmg"}{url="https://github.com/'"$source_repo"'/releases/download/v$1/ConePlayer-$1.dmg"}g' "$appcast"
+  $tools/sign_update --account cone-player "$appcast"
+  $tools/sign_update --account cone-player --verify "$appcast"
+
+  # The app requires a signed feed naming its bundle ID (SURequireSignedFeed,
+  # SURequireFeedBundleIdentifier); never push one that would be rejected.
+  if ! grep -q "sparkle-signatures:" "$appcast"; then
+    echo "error: appcast.xml is not signed; not publishing" >&2
     exit 1
   fi
+  if ! grep -q "<sparkle:bundleIdentifier>$bundle_id</sparkle:bundleIdentifier>" "$appcast"; then
+    echo "error: appcast.xml does not name $bundle_id; not publishing" >&2
+    exit 1
+  fi
+  local url
+  for url in $(grep -o 'enclosure url="[^"]*"' "$appcast" | sed 's/enclosure url="//; s/"$//'); do
+    if [[ $url != https://github.com/$source_repo/releases/download/* ]] || ! curl -sfIL -o /dev/null "$url"; then
+      echo "error: $url can't be downloaded; not publishing" >&2
+      exit 1
+    fi
+  done
+
+  cp "$appcast" "$pages/appcast.xml"
+  git -C "$pages" rm -r -q --ignore-unmatch releases
+  git -C "$pages" add -A
+  git -C "$pages" commit -q -m "Cone Player $version"
+  git -C "$pages" push -q
+
+  echo "==> Waiting for the feed to show $version"
+  for attempt in {1..30}; do
+    if curl -sf "$feed_base/appcast.xml?$(date +%s)" | grep -q "<sparkle:shortVersionString>$version</sparkle:shortVersionString>"; then
+      echo "Feed is live: $feed_base/appcast.xml"
+      break
+    elif [[ $attempt == 30 ]]; then
+      echo "warning: the feed doesn't show $version yet; GitHub Pages may still be deploying" >&2
+    fi
+    sleep 10
+  done
+}
+
+if $feed_only; then
+  if ! gh release view "$tag" -R "$source_repo" >/dev/null 2>&1; then
+    echo "error: GitHub Release $tag doesn't exist; run --publish" >&2
+    exit 1
+  fi
+  # Use the DMG that was released, whatever is in build/release now.
+  dmg=$out/published/ConePlayer-$version.dmg
+  rm -rf "$out/published"
+  gh release download "$tag" -R "$source_repo" -p "ConePlayer-$version.dmg" -D "$out/published"
   xcrun stapler validate "$dmg"
-  create_github_release
+  publish_feed
   exit 0
 fi
 
@@ -148,6 +231,10 @@ if [[ "$app_version" != "$version" ]]; then
   exit 1
 fi
 echo "Version $app_version (build $build_number)"
+if [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" != "$bundle_id" ]]; then
+  echo "error: the app's bundle ID isn't $bundle_id" >&2
+  exit 1
+fi
 
 echo "==> Verifying the app's signature"
 codesign --verify --deep --strict --verbose=2 "$app"
@@ -191,60 +278,8 @@ else
 fi
 
 if $publish; then
-  echo "==> Publishing to the update feed"
-  # One folder per version, so bumping sparkle_version fetches matching tools.
-  sparkle_dir=build/sparkle-$sparkle_version
-  tools=$sparkle_dir/bin
-  if [[ ! -x $tools/generate_appcast ]]; then
-    mkdir -p "$sparkle_dir"
-    curl -sfL -o "$sparkle_dir/Sparkle.tar.xz" \
-      "https://github.com/sparkle-project/Sparkle/releases/download/$sparkle_version/Sparkle-$sparkle_version.tar.xz"
-    tar -xf "$sparkle_dir/Sparkle.tar.xz" -C "$sparkle_dir" ./bin/generate_appcast ./bin/sign_update ./bin/generate_keys
-  fi
-
-  pages=build/pages-checkout
-  rm -rf "$pages"
-  gh repo clone "$feed_repo" "$pages" -- --quiet
-  mkdir -p "$pages/releases"
-  cp "$dmg" "$pages/releases/ConePlayer-$version.dmg"
-  cp "$notes" "$pages/releases/ConePlayer-$version.html"
-
-  # Signs each DMG with the Keychain key and writes appcast.xml. Absolute download
-  # URLs, and no deltas (they'd need publishing too).
-  $tools/generate_appcast --account cone-player \
-    --download-url-prefix "$feed_base/releases/" \
-    --embed-release-notes --maximum-deltas 0 \
-    "$pages/releases"
-  mv "$pages/releases/appcast.xml" "$pages/appcast.xml"
-  # The app requires a signed feed naming its bundle ID (SURequireSignedFeed,
-  # SURequireFeedBundleIdentifier); never push one that would be rejected.
-  if ! grep -q "sparkle-signatures:" "$pages/appcast.xml"; then
-    echo "error: appcast.xml is not signed; not publishing" >&2
-    exit 1
-  fi
-  bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")
-  if ! grep -q "<sparkle:bundleIdentifier>$bundle_id</sparkle:bundleIdentifier>" "$pages/appcast.xml"; then
-    echo "error: appcast.xml does not name $bundle_id; not publishing" >&2
-    exit 1
-  fi
-
-  # Stage everything generate_appcast touched, including files it moved.
-  git -C "$pages" add -A
-  git -C "$pages" commit -q -m "Cone Player $version"
-  git -C "$pages" push -q
-
-  echo "==> Waiting for the feed to show $version"
-  for attempt in {1..30}; do
-    if curl -sf "$feed_base/appcast.xml?$(date +%s)" | grep -q "<sparkle:shortVersionString>$version</sparkle:shortVersionString>"; then
-      echo "Feed is live: $feed_base/appcast.xml"
-      break
-    elif [[ $attempt == 30 ]]; then
-      echo "warning: the feed doesn't show $version yet; GitHub Pages may still be deploying" >&2
-    fi
-    sleep 10
-  done
-
   create_github_release
+  publish_feed
 fi
 
 echo "==> Done: $dmg"
