@@ -56,7 +56,8 @@ struct RootView: View {
         .font(.inter(14))
         .foregroundStyle(Theme.textPrimary)
         .task { await library.scan() }
-        .onAppear { SpaceBarMonitor.install(player: player) }
+        .onAppear { KeyShortcutMonitor.install(player: player, navigation: navigation) }
+        .background(WindowReader { KeyShortcutMonitor.playerWindow = $0 })
         .onChange(of: player.current) { _, item in
             if item == nil { navigation.screen = .library }
         }
@@ -229,25 +230,74 @@ private struct Sidebar: View {
     }
 }
 
-// MARK: - Space bar
+// MARK: - Keyboard shortcuts
 
-/// Space toggles play/pause unless a text field is being edited. A menu shortcut
-/// can't do this: it would swallow spaces typed into the search field.
+/// Handles shortcuts that aren't menu shortcuts: those without ⌘ or ⌃ (Space, F), which
+/// a menu would take even while typing in the search field, and Toggle Full Screen,
+/// which has no menu item of ours. Ignored while text is being edited or a shortcut is
+/// being recorded.
 @MainActor
-enum SpaceBarMonitor {
+enum KeyShortcutMonitor {
     private static var monitor: Any?
+    /// Set while Settings records a new shortcut, so the key isn't also acted on.
+    static var isRecording = false
+    /// The player window; keys pressed in Settings or a sheet aren't shortcuts here.
+    static weak var playerWindow: NSWindow?
 
-    static func install(player: PlayerController) {
+    static func install(player: PlayerController, navigation: Navigation) {
         guard monitor == nil else { return }
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-            let modifiers = event.modifierFlags.intersection([.command, .option, .control, .shift])
-            guard event.keyCode == 49, modifiers.isEmpty else { return event }
+            let shortcut = Shortcut(event: event)
+            let window = event.window
             let handled = MainActor.assumeIsolated {
-                guard !(NSApp.keyWindow?.firstResponder is NSText) else { return false }
-                player.togglePlayPause()
+                guard !isRecording, window != nil, window === playerWindow,
+                      !(NSApp.keyWindow?.firstResponder is NSText), let shortcut,
+                      let action = player.settings.shortcuts.keyMonitorAction(for: shortcut)
+                else { return false }
+                perform(action, player: player, navigation: navigation)
                 return true
             }
             return handled ? nil : event
         }
+    }
+
+    static func perform(_ action: ShortcutAction, player: PlayerController, navigation: Navigation) {
+        switch action {
+        case .playPause: player.togglePlayPause()
+        case .stop:
+            player.stop()
+            navigation.screen = .library
+        case .next: player.next()
+        case .previous: player.previous()
+        case .jumpForward: player.jumpForward()
+        case .jumpBack: player.jumpBack()
+        case .volumeUp: player.volumeUp()
+        case .volumeDown: player.volumeDown()
+        case .mute: player.toggleMute()
+        case .record: if player.current != nil { player.toggleRecording() }
+        case .toggleFullScreen: (NSApp.mainWindow ?? NSApp.keyWindow)?.toggleFullScreen(nil)
+        case .showLibrary: navigation.screen = .library
+        case .showPlayer: if player.current != nil { navigation.screen = .player }
+        case .find:
+            navigation.screen = .library
+            navigation.isSearchFocused = true
+        case .openFile: navigation.isImporting = true
+        case .openStream: navigation.isOpeningStream = true
+        }
+    }
+}
+
+/// Hands over the window a view is in, once it's in one.
+private struct WindowReader: NSViewRepresentable {
+    let found: (NSWindow) -> Void
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        DispatchQueue.main.async { if let window = view.window { found(window) } }
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        if let window = nsView.window { found(window) }
     }
 }

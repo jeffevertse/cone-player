@@ -77,15 +77,15 @@ struct ConePlayerApp: App {
             }
             CommandGroup(replacing: .newItem) {
                 Button("Open File…") { navigation.isImporting = true }
-                    .keyboardShortcut("o")
+                    .keyboardShortcut(shortcuts.menuShortcut(for: .openFile))
                 Button("Open Network Stream…") { navigation.isOpeningStream = true }
-                    .keyboardShortcut("n")
+                    .keyboardShortcut(shortcuts.menuShortcut(for: .openStream))
             }
             CommandGroup(before: .sidebar) {
                 Button("Show Library") { navigation.screen = .library }
-                    .keyboardShortcut("1")
+                    .keyboardShortcut(shortcuts.menuShortcut(for: .showLibrary))
                 Button("Show Player") { navigation.screen = .player }
-                    .keyboardShortcut("2")
+                    .keyboardShortcut(shortcuts.menuShortcut(for: .showPlayer))
                     .disabled(player.current == nil)
                 Divider()
             }
@@ -94,33 +94,35 @@ struct ConePlayerApp: App {
                     navigation.screen = .library
                     navigation.isSearchFocused = true
                 }
-                .keyboardShortcut("f")
+                .keyboardShortcut(shortcuts.menuShortcut(for: .find))
             }
             CommandMenu("Playback") {
-                // Space is handled by SpaceBarMonitor so it still types spaces in text fields.
+                // Shortcuts without ⌘ or ⌃ (Space by default) are handled by KeyShortcutMonitor,
+                // so they still type in text fields.
                 Button(player.isPlaying ? "Pause" : "Play") { player.togglePlayPause() }
+                    .keyboardShortcut(shortcuts.menuShortcut(for: .playPause))
                 Button("Next") { player.next() }
-                    .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
+                    .keyboardShortcut(shortcuts.menuShortcut(for: .next))
                 Button("Previous") { player.previous() }
-                    .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
+                    .keyboardShortcut(shortcuts.menuShortcut(for: .previous))
                 Button("Jump Forward \(settings.jumpInterval)s") { player.jumpForward() }
-                    .keyboardShortcut(.rightArrow, modifiers: .command)
+                    .keyboardShortcut(shortcuts.menuShortcut(for: .jumpForward))
                 Button("Jump Back \(settings.jumpInterval)s") { player.jumpBack() }
-                    .keyboardShortcut(.leftArrow, modifiers: .command)
+                    .keyboardShortcut(shortcuts.menuShortcut(for: .jumpBack))
                 Divider()
                 Button("Volume Up") { player.volumeUp() }
-                    .keyboardShortcut(.upArrow, modifiers: .command)
+                    .keyboardShortcut(shortcuts.menuShortcut(for: .volumeUp))
                 Button("Volume Down") { player.volumeDown() }
-                    .keyboardShortcut(.downArrow, modifiers: .command)
+                    .keyboardShortcut(shortcuts.menuShortcut(for: .volumeDown))
                 Button(player.isMuted ? "Unmute" : "Mute") { player.toggleMute() }
-                    .keyboardShortcut(.downArrow, modifiers: [.command, .option])
+                    .keyboardShortcut(shortcuts.menuShortcut(for: .mute))
                 Divider()
                 Button(player.isRecording ? "Stop Recording" : "Start Recording") { player.toggleRecording() }
-                    .keyboardShortcut("r")
+                    .keyboardShortcut(shortcuts.menuShortcut(for: .record))
                     .disabled(player.current == nil)
                 Divider()
                 Button("Stop") { player.stop(); navigation.screen = .library }
-                    .keyboardShortcut(".")
+                    .keyboardShortcut(shortcuts.menuShortcut(for: .stop))
             }
         }
 
@@ -133,6 +135,8 @@ struct ConePlayerApp: App {
                 .environment(playlists)
         }
     }
+
+    private var shortcuts: ShortcutMap { settings.shortcuts }
 
     /// Plays the first file and queues the rest.
     private func open(_ urls: [URL]) {

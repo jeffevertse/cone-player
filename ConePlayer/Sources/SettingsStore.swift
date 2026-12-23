@@ -121,6 +121,13 @@ final class SettingsStore {
     /// Seconds the pointer rests before the controls hide.
     var controlsHideDelay = 3 { didSet { changed("controlsHideDelay", controlsHideDelay) } }
 
+    // MARK: Controls
+
+    /// Keyboard shortcuts, as changed in Settings › Controls.
+    var shortcuts = ShortcutMap() {
+        didSet { changed("shortcuts", (try? JSONEncoder().encode(shortcuts)) ?? Data()) }
+    }
+
     // MARK: Privacy
 
     /// Remember positions and recently played items. Off means no Recent, no resume.
@@ -188,6 +195,9 @@ final class SettingsStore {
         showsMiniplayer = defaults.object(forKey: "showsMiniplayer") as? Bool ?? showsMiniplayer
         controlsAutoHide = defaults.string(forKey: "controlsAutoHide").flatMap(ControlsAutoHide.init(rawValue:)) ?? .always
         controlsHideDelay = defaults.object(forKey: "controlsHideDelay") as? Int ?? controlsHideDelay
+        if let data = defaults.data(forKey: "shortcuts"), let saved = try? JSONDecoder().decode(ShortcutMap.self, from: data) {
+            shortcuts = saved
+        }
         networkCaching = defaults.object(forKey: "networkCaching") as? Double ?? networkCaching
         savesHistory = defaults.object(forKey: "savesHistory") as? Bool ?? savesHistory
         hardwareDecoding = defaults.object(forKey: "hardwareDecoding") as? Bool ?? hardwareDecoding

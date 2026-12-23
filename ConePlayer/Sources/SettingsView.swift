@@ -542,52 +542,220 @@ private struct RecordingPane: View {
     }
 }
 
-/// Read-only list of the app's keyboard shortcuts.
+/// Settings › Controls: the keyboard shortcuts in use, with the Figma's "Edit Keyboard
+/// Shortcuts" dialog and "Reset all shortcuts".
 private struct ControlsPane: View {
-    private let groups: [(String, [(String, String)])] = [
-        ("Playback", [
-            ("Play / Pause", "Space"),
-            ("Jump forward / back", "⌘→  ⌘←"),
-            ("Next / Previous", "⌥⌘→  ⌥⌘←"),
-            ("Stop", "⌘."),
-            ("Start / Stop Recording", "⌘R"),
-            ("Mac volume up / down", "⌘↑  ⌘↓  or volume keys"),
-            ("Mute", "⌥⌘↓  or mute key"),
-            ("Play / Pause, Next, Previous", "Media keys"),
-            ("Continue where you left off", "Return"),
-        ]),
-        ("Navigation", [
-            ("Show Library", "⌘1"),
-            ("Show Player", "⌘2"),
-            ("Back / Forward", "⌘[  ⌘]"),
-            ("Search", "⌘F"),
-        ]),
-        ("Files", [
-            ("Open File…", "⌘O"),
-            ("Open Network Stream…", "⌘N"),
-            ("Settings", "⌘,"),
-        ]),
+    @Environment(SettingsStore.self) private var settings
+    @State private var isEditing = false
+
+    /// Shortcuts that can't be changed.
+    private let fixed: [(String, String)] = [
+        ("Back / Forward in the library", "⌘[  ⌘]"),
+        ("Settings", "⌘,"),
+        ("Continue where you left off", "Return"),
+        ("Mac volume, mute, play / pause, next, previous", "Media keys"),
     ]
 
     var body: some View {
-        ForEach(groups, id: \.0) { group, shortcuts in
-            SettingsSection(group) {
-                ForEach(shortcuts, id: \.0) { name, keys in
-                    HStack {
-                        Text(name)
-                        Spacer()
-                        Text(keys)
-                            .font(.inter(13, .medium).monospacedDigit())
-                            .foregroundStyle(Theme.textPrimary)
-                            .padding(.horizontal, 10)
-                            .frame(height: 28)
-                            .background(Theme.well, in: .rect(cornerRadius: 6))
-                    }
-                    .frame(minHeight: 38)
-                    .accessibilityElement(children: .combine)
+        SettingsSection("Keyboard Shortcuts") {
+            SettingsRow("Shortcuts", info: "Change any shortcut. Single keys like Space or F work whenever you're not typing.") {
+                Button("Edit Keyboard Shortcuts…") { isEditing = true }
+                    .accessibilityIdentifier("shortcuts.edit")
+            }
+            SettingsRow("Reset all shortcuts", info: "Back to Cone Player's own shortcuts.") {
+                Button("Reset") { settings.shortcuts = ShortcutMap() }
+                    .disabled(settings.shortcuts.isDefault)
+                    .accessibilityIdentifier("shortcuts.reset")
+            }
+        }
+        ForEach(ShortcutAction.Group.allCases, id: \.self) { group in
+            SettingsSection(group.rawValue) {
+                ForEach(ShortcutAction.allCases.filter { $0.group == group }) { action in
+                    keyRow(action.title, settings.shortcuts.shortcut(for: action)?.displayString ?? "None")
+                        .accessibilityIdentifier("shortcut.\(action.rawValue)")
                 }
             }
         }
+        SettingsSection("Other") {
+            ForEach(fixed, id: \.0) { name, keys in keyRow(name, keys) }
+        }
+        .sheet(isPresented: $isEditing) {
+            ShortcutsEditor(initial: settings.shortcuts) { settings.shortcuts = $0 }
+        }
+    }
+
+    private func keyRow(_ name: String, _ keys: String) -> some View {
+        HStack {
+            Text(name)
+            Spacer()
+            KeyCap(text: keys)
+        }
+        .frame(minHeight: 38)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct KeyCap: View {
+    let text: String
+    var isActive = false
+
+    var body: some View {
+        Text(text)
+            .font(.inter(13, .medium).monospacedDigit())
+            .foregroundStyle(isActive ? Theme.accentText : Theme.textPrimary)
+            .padding(.horizontal, 10)
+            .frame(minWidth: 60, minHeight: 28)
+            .background(Theme.well, in: .rect(cornerRadius: 6))
+            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(isActive ? Theme.accent : .clear))
+    }
+}
+
+/// The Figma's "Keyboard Shortcuts" dialog: search, actions by group, a field per
+/// shortcut that records the next key pressed, Cancel and Save.
+private struct ShortcutsEditor: View {
+    let onSave: (ShortcutMap) -> Void
+    @State private var draft: ShortcutMap
+    @State private var query = ""
+    @State private var recording: ShortcutAction?
+    @State private var note: String?
+    @State private var monitor: Any?
+    @Environment(\.dismiss) private var dismiss
+
+    init(initial: ShortcutMap, onSave: @escaping (ShortcutMap) -> Void) {
+        _draft = State(initialValue: initial)
+        self.onSave = onSave
+    }
+
+    private func matches(_ action: ShortcutAction) -> Bool {
+        guard !query.isEmpty else { return true }
+        let text = action.title + " " + (draft.shortcut(for: action)?.displayString ?? "")
+        return text.localizedCaseInsensitiveContains(query)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Keyboard Shortcuts")
+                .font(.inter(16, .medium))
+                .foregroundStyle(Theme.textBright)
+            TextField("Search Keyboard Shortcuts…", text: $query)
+                .textFieldStyle(.plain)
+                .font(.inter(14))
+                .padding(.horizontal, 10)
+                .frame(height: 32)
+                .background(Theme.well, in: .rect(cornerRadius: 6))
+                .accessibilityIdentifier("shortcuts.search")
+            HStack {
+                Text("Action")
+                Spacer()
+                Text("Shortcut").frame(width: 180, alignment: .leading)
+            }
+            .font(.inter(12))
+            .foregroundStyle(Theme.textMuted)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(ShortcutAction.Group.allCases, id: \.self) { group in
+                        let actions = ShortcutAction.allCases.filter { $0.group == group && matches($0) }
+                        if !actions.isEmpty {
+                            Text(group.rawValue)
+                                .font(.inter(13, .medium))
+                                .foregroundStyle(Theme.textSecondary)
+                                .padding(.top, 10)
+                            ForEach(actions) { row($0) }
+                        }
+                    }
+                }
+            }
+            .frame(height: 380)
+            Text(note ?? "Click a shortcut, then press the new keys. Esc cancels, ⌫ removes it.")
+                .font(.inter(12))
+                .foregroundStyle(note == nil ? Theme.textMuted : Theme.accentText)
+                .accessibilityIdentifier("shortcuts.note")
+            HStack {
+                Spacer()
+                Button("Cancel") { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button("Save") {
+                    onSave(draft)
+                    dismiss()
+                }
+                .keyboardShortcut(.defaultAction)
+                .accessibilityIdentifier("shortcuts.save")
+            }
+            .disabled(recording != nil)
+        }
+        .padding(24)
+        .frame(width: 560)
+        .background(Theme.bar)
+        .onDisappear(perform: stopRecording)
+    }
+
+    private func row(_ action: ShortcutAction) -> some View {
+        HStack {
+            Text(action.title)
+                .font(.inter(14))
+                .foregroundStyle(Theme.textPrimary)
+            Spacer()
+            HStack(spacing: 6) {
+                Button { startRecording(action) } label: {
+                    KeyCap(
+                        text: recording == action ? "Type shortcut…" : draft.shortcut(for: action)?.displayString ?? "None",
+                        isActive: recording == action
+                    )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(action.title) shortcut")
+                .accessibilityValue(draft.shortcut(for: action)?.displayString ?? "None")
+                .accessibilityIdentifier("shortcut.edit.\(action.rawValue)")
+                Button {
+                    draft.reset(action)
+                } label: {
+                    Image(systemName: "arrow.uturn.backward")
+                        .foregroundStyle(Theme.textSecondary)
+                        .frame(width: 24, height: 28)
+                }
+                .buttonStyle(.plain)
+                .help("Use the default (\(action.defaultShortcut?.displayString ?? "none"))")
+                .accessibilityLabel("Reset \(action.title)")
+                .opacity(draft.shortcut(for: action) == action.defaultShortcut ? 0 : 1)
+                .disabled(draft.shortcut(for: action) == action.defaultShortcut)
+            }
+            .frame(width: 180, alignment: .leading)
+        }
+        .frame(minHeight: 34)
+    }
+
+    private func startRecording(_ action: ShortcutAction) {
+        stopRecording()
+        recording = action
+        note = nil
+        KeyShortcutMonitor.isRecording = true
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            MainActor.assumeIsolated { record(event) }
+            return nil
+        }
+    }
+
+    private func record(_ event: NSEvent) {
+        guard let action = recording else { return }
+        let plain = event.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty
+        if event.keyCode == 53 {
+            stopRecording()
+        } else if event.keyCode == 51 && plain {
+            draft.set(nil, for: action)
+            stopRecording()
+        } else if let shortcut = Shortcut(event: event) {
+            if let displaced = draft.set(shortcut, for: action) {
+                note = "\(shortcut.displayString) was used for \(displaced.title), which now has none."
+            }
+            stopRecording()
+        }
+    }
+
+    private func stopRecording() {
+        if let monitor { NSEvent.removeMonitor(monitor) }
+        monitor = nil
+        recording = nil
+        KeyShortcutMonitor.isRecording = false
     }
 }
 
