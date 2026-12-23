@@ -45,6 +45,9 @@ enum Theme {
 
     // MARK: Metrics
     static let topBarHeight: CGFloat = 40
+    /// macOS centres the window’s traffic lights about 16pt below the top edge, so the top bar's
+    /// row is this tall and pinned to the top: the mark, title and buttons line up with them.
+    static let titleRowHeight: CGFloat = 32
     static let controlBarHeight: CGFloat = 54
     static let sidebarWidth: CGFloat = 217
 }

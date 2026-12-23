@@ -69,7 +69,7 @@ private struct TopBar: View {
 
             HStack(spacing: 7) {
                 // Room for the window's traffic-light buttons.
-                Color.clear.frame(width: 70, height: 1)
+                Color.clear.frame(width: 64, height: 1)
                 AppMark()
                 // The Figma's "…" app menu is the macOS menu bar here (File › Open, Playback).
 
@@ -92,7 +92,8 @@ private struct TopBar: View {
                 .padding(.trailing, 14)
             }
         }
-        .frame(height: Theme.topBarHeight)
+        .frame(height: Theme.titleRowHeight)
+        .frame(height: Theme.topBarHeight, alignment: .top)
         .background(Theme.bar.opacity(0.95))
     }
 
