@@ -73,10 +73,10 @@ Cone Player updates itself with [Sparkle](https://sparkle-project.org): it check
 
 ```bash
 scripts/release.sh --notarize    # build, sign, notarize, staple
-scripts/release.sh --publish     # all of that, then publish to the in-app update feed
+scripts/release.sh --publish     # all of that, then publish to the update feed and GitHub Releases
 ```
 
-Before `--publish`, bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml` (Sparkle compares build numbers) and write the update notes in `release-notes/<version>.html`.
+Before `--publish`, bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml` (Sparkle compares build numbers), write the update notes in `release-notes/<version>.html`, and commit and push. `--publish` checks first that the working tree is clean, that `HEAD` is `origin/main` and that the version has no GitHub Release yet. After publishing the feed it tags `HEAD` as `v<version>`, creates the GitHub Release with the DMG, its SHA-256 and the update notes, and checks the uploaded file. If that last step fails, fix the cause and run `scripts/release.sh --github-release` to redo only the tag and GitHub Release.
 
 Notarizing uses a Keychain profile named `ConePlayer`, created once with `xcrun notarytool store-credentials "ConePlayer" --apple-id <apple-id> --team-id 2C39YHVFA2`. The app bundles its own license and those of VLCKit and Inter in `Contents/Resources/Licenses`.
 

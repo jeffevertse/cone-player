@@ -4,7 +4,11 @@
 #   scripts/release.sh              build, sign and verify (nothing leaves this Mac)
 #   scripts/release.sh --notarize   also submit the DMG to Apple's notary service and staple it
 #   scripts/release.sh --publish    notarize, then publish it to the in-app update feed
-#                                   (jeffevertse/cone-player-releases on GitHub Pages)
+#                                   (jeffevertse/cone-player-releases on GitHub Pages), tag
+#                                   the commit and create the GitHub Release with the DMG
+#   scripts/release.sh --github-release
+#                                   only tag and create the GitHub Release, for a DMG that
+#                                   --publish already built and put in the feed
 #
 # Publishing signs the feed with the Sparkle EdDSA key stored in the login Keychain
 # under the account "cone-player" (created once with Sparkle's generate_keys), and uses
@@ -17,9 +21,13 @@ cd "$(dirname "$0")/.."
 
 notarize=false
 publish=false
+github_release=false
 case "${1:-}" in
   --notarize) notarize=true ;;
-  --publish) notarize=true; publish=true ;;
+  --publish) notarize=true; publish=true; github_release=true ;;
+  --github-release) github_release=true ;;
+  "") ;;
+  *) echo "usage: $0 [--notarize | --publish | --github-release]" >&2; exit 2 ;;
 esac
 
 version=$(awk -F'"' '/MARKETING_VERSION/ { print $2; exit }' project.yml)
@@ -32,10 +40,86 @@ sparkle_version=2.11.0
 feed_repo=jeffevertse/cone-player-releases
 feed_base=https://jeffevertse.github.io/cone-player-releases
 notes=release-notes/$version.html
+source_repo=jeffevertse/cone-player
+tag=v$version
 
-if $publish && [[ ! -f "$notes" ]]; then
+if ($publish || $github_release) && [[ ! -f "$notes" ]]; then
   echo "error: write the update notes in $notes first" >&2
   exit 1
+fi
+
+# Check everything the GitHub Release needs before building, so a release never stops
+# halfway with the feed published but no tag or GitHub Release.
+if $github_release; then
+  echo "==> Checking the source repository"
+  if [[ -n "$(git status --porcelain)" ]]; then
+    echo "error: commit or stash your changes first; the release is tagged on HEAD" >&2
+    exit 1
+  fi
+  git fetch -q origin main --tags
+  if [[ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]]; then
+    echo "error: HEAD isn't origin/main; push (or pull) first so the tag matches GitHub" >&2
+    exit 1
+  fi
+  if git rev-parse -q --verify "refs/tags/$tag" >/dev/null \
+     && [[ "$(git rev-parse "$tag^{commit}")" != "$(git rev-parse HEAD)" ]]; then
+    echo "error: tag $tag already exists on another commit" >&2
+    exit 1
+  fi
+  if gh release view "$tag" -R "$source_repo" >/dev/null 2>&1; then
+    echo "error: GitHub Release $tag already exists" >&2
+    exit 1
+  fi
+fi
+
+# Creates the tag and the GitHub Release for $dmg, then checks the uploaded file.
+create_github_release() {
+  echo "==> Creating GitHub Release $tag"
+  local sha body
+  sha=$(shasum -a 256 "$dmg" | cut -d' ' -f1)
+  body=$out/github-release-$version.md
+  {
+    echo "## Download"
+    echo
+    echo "**ConePlayer-$version.dmg**: signed with Developer ID and notarized by Apple. Requires macOS 15 or later. If you have 0.2.0 or later, choose *Cone Player › Check for Updates…* to update in-app."
+    echo
+    echo "SHA-256: \`$sha\`"
+    echo
+    echo "## What's new in $version"
+    echo
+    # The update notes, from HTML list items to Markdown.
+    perl -0777 -pe 's/<h2>.*?<\/h2>\s*//s; s/<\/?ul>\s*//g; s/\s*<li>\s*/\n- /g; s/<\/li>//g;
+      s/<\/?strong>/**/g; s/<\/?em>/*/g; s/<[^>]+>//g; s/&amp;/&/g; s/^\s+//; s/[ \t]+$//mg; s/\s*$/\n/' "$notes"
+  } > "$body"
+
+  if ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+    git tag -a "$tag" -m "Cone Player $version"
+  fi
+  git push -q origin "refs/tags/$tag"
+  gh release create "$tag" "$dmg" -R "$source_repo" --verify-tag \
+    --title "Cone Player $version" --notes-file "$body"
+
+  echo "==> Checking the uploaded DMG"
+  local check
+  check=$(mktemp -d)
+  gh release download "$tag" -R "$source_repo" -p "ConePlayer-$version.dmg" -D "$check"
+  if [[ "$(shasum -a 256 "$check/ConePlayer-$version.dmg" | cut -d' ' -f1)" != "$sha" ]]; then
+    echo "error: the DMG on GitHub doesn't match $dmg" >&2
+    rm -rf "$check"
+    exit 1
+  fi
+  rm -rf "$check"
+  echo "GitHub Release is live: https://github.com/$source_repo/releases/tag/$tag"
+}
+
+if $github_release && ! $publish; then
+  if [[ ! -f "$dmg" ]]; then
+    echo "error: $dmg doesn't exist; run --publish to build it" >&2
+    exit 1
+  fi
+  xcrun stapler validate "$dmg"
+  create_github_release
+  exit 0
 fi
 
 # Clear only this version's build products; DMGs of earlier versions are kept.
@@ -159,6 +243,8 @@ if $publish; then
     fi
     sleep 10
   done
+
+  create_github_release
 fi
 
 echo "==> Done: $dmg"
