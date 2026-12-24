@@ -19,7 +19,8 @@ final class EffectsUITests: XCTestCase {
             return
         }
         app = XCUIApplication()
-        app.launchArguments = ["-UITesting", "YES", "-ApplePersistenceIgnoreState", "YES"]
+        // The controls stay, so checking the bar after the restart doesn't race their hiding.
+        app.launchArguments = ["-UITesting", "YES", "-ApplePersistenceIgnoreState", "YES", "-controlsAutoHide", "Never"]
         app.launch()
     }
 

@@ -76,6 +76,9 @@ final class PlayerController {
     /// Raised whenever the media changes, so a poll that started before can be ignored.
     private var generation = 0
     private var hasStarted = false
+    /// Set by VLC's own "playing" event. A file of a second or so can start and finish
+    /// between two polls, which then never see it playing.
+    private var didPlay = false
     /// Set when the last item finishes, so the bar shows 00:00:00 instead of VLC's final position.
     private var isAtEnd = false
     private var loadedArtworkURL: URL?
@@ -152,6 +155,7 @@ final class PlayerController {
         position = 0
         duration = .zero
         hasStarted = false
+        didPlay = false
         isAtEnd = false
         lastSaved = .zero
         resumeOffer = nil
@@ -447,6 +451,10 @@ final class PlayerController {
         savedRecording = nil
     }
 
+    fileprivate func vlcStartedPlaying() {
+        if current != nil { didPlay = true }
+    }
+
     fileprivate func recordingStarted() {
         isRecording = true
     }
@@ -636,8 +644,9 @@ final class PlayerController {
         }
         if state == .error {
             errorMessage = "Playback failed."
-        } else if hasStarted && !isPlaying && state != .paused && state != .opening {
+        } else if (hasStarted || didPlay) && !isPlaying && state != .paused && state != .opening {
             hasStarted = false
+            didPlay = false
             // VLC also stops when a file or stream fails part-way. Only a stop near the
             // end (or the end of a live stream, which has no length) counts as finished.
             let reachedEnd = duration == .zero || snapshot.position >= 0.9 || duration - elapsed < .seconds(3)
@@ -771,7 +780,7 @@ private extension PlayerController.Track {
     }
 }
 
-/// Receives VLCKit's length and recording callbacks (on VLC's threads) and forwards them
+/// Receives VLCKit's length, playing and recording callbacks (on VLC's threads) and forwards them
 /// to the main actor. Everything else is read by polling.
 private final class PlayerDelegateBridge: NSObject, VLCMediaPlayerDelegate, @unchecked Sendable {
     private weak var controller: PlayerController?
@@ -783,6 +792,12 @@ private final class PlayerDelegateBridge: NSObject, VLCMediaPlayerDelegate, @unc
     @objc(mediaPlayerLengthChanged:)
     func mediaPlayerLengthChanged(_ length: Int64) {
         Task { @MainActor [weak controller] in controller?.lengthChanged(length) }
+    }
+
+    @objc(mediaPlayerStateChanged:)
+    func mediaPlayerStateChanged(_ newState: VLCMediaPlayerState) {
+        guard newState == .playing else { return }
+        Task { @MainActor [weak controller] in controller?.vlcStartedPlaying() }
     }
 
     @objc(mediaPlayerStartedRecording:)

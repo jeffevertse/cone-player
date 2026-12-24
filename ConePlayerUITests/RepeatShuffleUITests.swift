@@ -184,4 +184,63 @@ final class RepeatShuffleUITests: XCTestCase {
         XCTAssertEqual(shuffle.label, "Shuffle: Off")
         XCTAssertEqual(queueList(), queueOrder)
     }
+
+    /// Files of about a second used to stop instead of moving on: they could end between two
+    /// looks at VLC, before the app had seen them play.
+    @MainActor
+    func testOneSecondFilesMoveOn() async throws {
+        XCTAssertTrue(element("home.welcome").waitForExistence(timeout: 10))
+        // Files open in no fixed order: whichever plays first, the other must follow.
+        let names = ["a-short", "b-short", "c-short", "d-short"]
+        var urls: [URL] = []
+        for name in names { urls.append(try await video(name, seconds: 1)) }
+        open(urls)
+        XCTAssertTrue(bar.waitForExistence(timeout: 10))
+        let started = expectation(for: NSPredicate(format: "value IN %@", names), evaluatedWith: element("controlbar.title"))
+        XCTAssertEqual(XCTWaiter.wait(for: [started], timeout: 5), .completed, "Nothing started")
+        // The queue list gives the order they play in.
+        bar.buttons["Queue"].click()
+        let rows = app.popovers.firstMatch.buttons
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 3))
+        let order = rows.allElementsBoundByIndex.map(\.label).filter { $0.hasSuffix(".mp4") }
+        app.typeKey(.escape, modifierFlags: [])
+        XCTAssertEqual(order.count, names.count)
+        let last = order[names.count - 1].replacingOccurrences(of: ".mp4", with: "")
+        waitForTitle(last, timeout: 12, "Playback stopped after the first one-second file (order: \(order))")
+    }
+
+    /// 8 kHz mono 16-bit silence.
+    private static func silentWAV(seconds: Double) -> Data {
+        let samples = Int(8000 * seconds)
+        var data = Data()
+        func append<T: FixedWidthInteger>(_ value: T) { withUnsafeBytes(of: value.littleEndian) { data.append(contentsOf: $0) } }
+        data.append(contentsOf: Array("RIFF".utf8)); append(UInt32(36 + samples * 2))
+        data.append(contentsOf: Array("WAVEfmt ".utf8)); append(UInt32(16)); append(UInt16(1)); append(UInt16(1))
+        append(UInt32(8000)); append(UInt32(16000)); append(UInt16(2)); append(UInt16(16))
+        data.append(contentsOf: Array("data".utf8)); append(UInt32(samples * 2))
+        data.append(Data(count: samples * 2))
+        return data
+    }
+
+    @MainActor
+    func testShortAudioFilesMoveOn() throws {
+        XCTAssertTrue(element("home.welcome").waitForExistence(timeout: 10))
+        let names = ["a-tone", "b-tone", "c-tone", "d-tone"]
+        var urls: [URL] = []
+        for name in names {
+            let url = folder.appending(path: "\(name).wav")
+            try Self.silentWAV(seconds: 1).write(to: url)
+            urls.append(url)
+        }
+        open(urls)
+        XCTAssertTrue(bar.waitForExistence(timeout: 10))
+        bar.buttons["Queue"].click()
+        let rows = app.popovers.firstMatch.buttons
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 3))
+        let order = rows.allElementsBoundByIndex.map(\.label).filter { $0.hasSuffix(".wav") }
+        app.typeKey(.escape, modifierFlags: [])
+        XCTAssertEqual(order.count, names.count)
+        let last = order[names.count - 1].replacingOccurrences(of: ".wav", with: "")
+        waitForTitle(last, timeout: 12, "Playback stopped before the last one-second audio file (order: \(order))")
+    }
 }
