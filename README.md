@@ -88,6 +88,14 @@ scripts/release.sh --publish     # all of that, then publish to the update feed 
 
 Before `--publish`, bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml` (Sparkle compares build numbers), write the update notes in `release-notes/<version>.html`, and commit and push. `--publish` checks first that the working tree is clean, that `HEAD` is `origin/main` and that the version has no GitHub Release yet. After notarizing it tags `HEAD` as `v<version>`, creates the GitHub Release with the DMG, its SHA-256 and the update notes, and checks the uploaded file. Then it publishes the feed for that version and the two before it, with download links to their GitHub Releases; the feed repository holds only `appcast.xml`. If publishing the feed fails, fix the cause and run `scripts/release.sh --feed` to redo only that step.
 
+After publishing, check that an older copy updates itself from the live feed:
+
+```bash
+scripts/test-update.sh            # from 0.3.4; --from <version> for another
+```
+
+It puts that version's app from its GitHub Release in `build/e2e`, runs it, chooses Check for Updates…, installs through Sparkle's windows and checks the relaunched copy is the feed's latest version. It drives the test copy by its process ID through Accessibility, so a copy in /Applications isn't touched; the terminal needs Accessibility access.
+
 Notarizing uses a Keychain profile named `ConePlayer`, created once with `xcrun notarytool store-credentials "ConePlayer" --apple-id <apple-id> --team-id 2C39YHVFA2`. The app bundles its own license and those of VLCKit and Inter in `Contents/Resources/Licenses`.
 
 ### Tests
