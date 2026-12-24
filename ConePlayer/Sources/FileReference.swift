@@ -26,8 +26,8 @@ struct FileReference: Codable, Hashable, Sendable {
         // Creating a security-scoped bookmark needs read access right now.
         let didAccess = url.startAccessingSecurityScopedResource()
         defer { if didAccess { url.stopAccessingSecurityScopedResource() } }
-        // The app only has read-only file access, and macOS refuses a security-scoped
-        // bookmark that doesn't say so.
+        // Media files are only ever read, so the bookmark asks for read access only (and
+        // files opened before the app could write keep working).
         bookmark = try? url.bookmarkData(
             options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess],
             includingResourceValuesForKeys: nil,

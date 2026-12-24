@@ -8,6 +8,7 @@ struct ConePlayerApp: App {
     @State private var player: PlayerController
     @State private var history: PlaybackHistory
     @State private var playlists: PlaylistStore
+    @State private var favorites: FavoritesStore
     @State private var networkBrowser = NetworkBrowser()
     @State private var dialogs = DialogCenter()
     @State private var updates = UpdateController()
@@ -15,6 +16,7 @@ struct ConePlayerApp: App {
     @State private var thumbnails = ThumbnailStore()
     @State private var mediaInfo = MediaInfoStore()
     @State private var subtitles: SubtitleStore
+    @State private var audioTracks: AudioTrackStore
     @State private var navigation: Navigation
     @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
 
@@ -23,6 +25,7 @@ struct ConePlayerApp: App {
         let settings = SettingsStore(defaults: defaults)
         _settings = State(initialValue: settings)
         _playlists = State(initialValue: PlaylistStore(defaults: defaults))
+        _favorites = State(initialValue: FavoritesStore(defaults: defaults))
         _library = State(initialValue: MediaLibrary(defaults: defaults, includesStandardFolders: !UITesting.isAnyTest))
         let navigation = Navigation()
         navigation.section = settings.startScreen
@@ -36,6 +39,9 @@ struct ConePlayerApp: App {
         _subtitles = State(initialValue: subtitles)
         let player = PlayerController(settings: settings, history: history)
         player.attachedSubtitles = { item in subtitles.subtitles(for: item).map { $0.resolve() } }
+        let audioTracks = AudioTrackStore(defaults: defaults)
+        _audioTracks = State(initialValue: audioTracks)
+        player.attachedAudio = { item in audioTracks.tracks(for: item).map { $0.resolve() } }
         _player = State(initialValue: player)
     }
 
@@ -49,9 +55,11 @@ struct ConePlayerApp: App {
                 .environment(thumbnails)
                 .environment(mediaInfo)
                 .environment(subtitles)
+                .environment(audioTracks)
                 .environment(navigation)
                 .environment(history)
                 .environment(playlists)
+                .environment(favorites)
                 .environment(settings)
                 .environment(networkBrowser)
                 .environment(dialogs)

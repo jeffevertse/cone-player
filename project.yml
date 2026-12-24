@@ -109,7 +109,8 @@ targets:
       path: ConePlayer/ConePlayer.entitlements
       properties:
         com.apple.security.app-sandbox: true
-        com.apple.security.files.user-selected.read-only: true
+        # Read-write so Export Playlist… can save where the user picks; media is only read.
+        com.apple.security.files.user-selected.read-write: true
         com.apple.security.files.bookmarks.app-scope: true
         # Read-write so recordings can be saved to Movies › Cone Player Recordings.
         com.apple.security.assets.movies.read-write: true

@@ -1,13 +1,13 @@
 import Foundation
 
 /// One thing the control bar can show, from the Figma's "Customize Player" palette.
-/// Left out because the player can't do them yet: Snapshot, Picture in Picture, HDR, Zoom, Right Sidebar, Thumbnail, Artist and Playlist Name, Chapters,
-/// Favorite and Bookmarks.
+/// Left out because the player can't do them yet: Snapshot, Picture in Picture, HDR, Zoom,
+/// Right Sidebar, Thumbnail, Artist and Playlist Name, Chapters and Bookmarks.
 enum ControlItem: String, Codable, CaseIterable, Identifiable, Sendable {
     case spacer, divider
     case previous, jumpBack, playPause, jumpForward, next, stop, replay, repeatMode, shuffle
     case volume, playbackSpeed, audioTrack, subtitles, record, queue, fullScreen
-    case title, folderName, properties, goHome, playlists, settings, quit
+    case title, folderName, favorite, properties, goHome, playlists, settings, quit
 
     var id: String { rawValue }
 
@@ -37,6 +37,7 @@ enum ControlItem: String, Codable, CaseIterable, Identifiable, Sendable {
         case .fullScreen: "Full Screen"
         case .title: "Title"
         case .folderName: "Folder Name"
+        case .favorite: "Favorite"
         case .properties: "Properties"
         case .goHome: "Go Home"
         case .playlists: "Playlists"
@@ -67,6 +68,7 @@ enum ControlItem: String, Codable, CaseIterable, Identifiable, Sendable {
         case .fullScreen: "arrow.up.left.and.arrow.down.right"
         case .title: "textformat"
         case .folderName: "folder"
+        case .favorite: "heart"
         case .properties: "info.circle"
         case .goHome: "house"
         case .playlists: "list.triangle"

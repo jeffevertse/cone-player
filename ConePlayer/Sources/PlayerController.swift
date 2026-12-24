@@ -88,6 +88,8 @@ final class PlayerController {
     @ObservationIgnored private var accessedSubtitles: [URL] = []
     /// Subtitle files attached to an item with Add Subtitles; set by the app.
     @ObservationIgnored var attachedSubtitles: (MediaItem) -> [URL] = { _ in [] }
+    /// Audio files added to an item with Add Audio Track…; set by the app.
+    @ObservationIgnored var attachedAudio: (MediaItem) -> [URL] = { _ in [] }
     @ObservationIgnored private lazy var delegateBridge = PlayerDelegateBridge(controller: self)
 
     let settings: SettingsStore
@@ -190,7 +192,11 @@ final class PlayerController {
         if !settings.preferredSubtitleLanguage.isEmpty {
             options.append((":sub-language=\(settings.preferredSubtitleLanguage)", false))
         }
-        let subtitles = item.kind == .video ? beginSubtitleAccess(attachedSubtitles(item)) : beginSubtitleAccess([])
+        let subtitleFiles = item.kind == .video ? attachedSubtitles(item) : []
+        let audioFiles = item.kind == .video ? attachedAudio(item) : []
+        let readable = Set(beginSubtitleAccess(subtitleFiles + audioFiles))
+        let subtitles = subtitleFiles.filter(readable.contains)
+        let audio = audioFiles.filter(readable.contains)
         let url = item.url, fileName = item.fileName, sendableOptions = options
         vlc.run { [weak self] player in
             guard let media = VLCMedia(url: url) else {
@@ -203,6 +209,9 @@ final class PlayerController {
             player.media = media
             for subtitle in subtitles {
                 player.addPlaybackSlave(subtitle, type: .subtitle, enforce: false)
+            }
+            for track in audio {
+                player.addPlaybackSlave(track, type: .audio, enforce: false)
             }
             player.audio?.volume = 100
             player.play()
@@ -224,7 +233,22 @@ final class PlayerController {
         }
     }
 
-    /// Holds sandbox access to an item's subtitle files, giving up the previous item's
+    /// Adds audio files to what's playing now and switches to the first one.
+    func addAudioTracks(_ urls: [URL]) {
+        guard current != nil, !urls.isEmpty else { return }
+        let urls = urls.filter { url in !accessedSubtitles.contains(url) }
+        accessedSubtitles += urls.map { url in
+            _ = url.startAccessingSecurityScopedResource()
+            return url
+        }
+        vlc.run { player in
+            for (index, url) in urls.enumerated() {
+                player.addPlaybackSlave(url, type: .audio, enforce: index == 0)
+            }
+        }
+    }
+
+    /// Holds sandbox access to an item's subtitle and audio files, giving up the previous item's
     /// once VLC's queue is past it.
     private func beginSubtitleAccess(_ urls: [URL]) -> [URL] {
         let previous = accessedSubtitles

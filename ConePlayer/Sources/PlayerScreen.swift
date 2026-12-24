@@ -208,6 +208,8 @@ private struct RecordingBanner: View {
 /// playback, video, audio and subtitles.
 private struct PlayerContextMenu: View {
     @Environment(PlayerController.self) private var player
+    @Environment(FavoritesStore.self) private var favorites
+    @Environment(AudioTrackStore.self) private var audioTracksStore
     @Environment(Navigation.self) private var navigation
     @Environment(ControlsVisibility.self) private var controls
 
@@ -224,6 +226,9 @@ private struct PlayerContextMenu: View {
         Button("Next") { player.next() }
             .disabled(!player.hasNext)
         Button(player.isRecording ? "Stop Recording" : "Start Recording") { player.toggleRecording() }
+        if let current = player.current {
+            Button(favorites.contains(current) ? "Remove from Favorites" : "Add to Favorites") { favorites.toggle(current) }
+        }
         Divider()
 
         Menu("Playback") {
@@ -248,6 +253,9 @@ private struct PlayerContextMenu: View {
         }
         Menu("Audio") {
             trackToggles(player.audioTracks, empty: "No Audio Tracks") { player.selectAudioTrack($0) }
+            if let current = player.current, current.kind == .video, !current.isStream {
+                Button("Add Audio Track…") { audioTracksStore.chooseFiles(for: current, player: player) }
+            }
             Divider()
             Button(player.isMuted ? "Unmute" : "Mute") { player.toggleMute() }
             Button("Volume Up") { player.volumeUp() }

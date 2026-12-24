@@ -1,12 +1,13 @@
 import SwiftUI
 
-/// Home: Continue Watching, Recently Added and Playlists, as horizontal rows of the
+/// Home: Continue Watching, Favorites, Recently Added and Playlists, as horizontal rows of the
 /// library's cards. Shown when the app opens.
 struct HomeView: View {
     @Environment(PlayerController.self) private var player
     @Environment(MediaLibrary.self) private var library
     @Environment(PlaybackHistory.self) private var history
     @Environment(PlaylistStore.self) private var playlists
+    @Environment(FavoritesStore.self) private var favorites
     @Environment(Navigation.self) private var navigation
 
     /// Started but not finished, most recent first.
@@ -25,13 +26,18 @@ struct HomeView: View {
     }
 
     var body: some View {
-        if inProgress.isEmpty && recentlyAdded.isEmpty && playlists.playlists.isEmpty {
+        let favoriteItems = favorites.items
+        if inProgress.isEmpty && recentlyAdded.isEmpty && playlists.playlists.isEmpty && favoriteItems.isEmpty {
             welcome
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 36) {
                     if !inProgress.isEmpty {
                         row("Continue Watching", seeAll: .recent, items: inProgress)
+                    }
+                    if !favoriteItems.isEmpty {
+                        row("Favorites", seeAll: nil, items: favoriteItems)
+                            .accessibilityIdentifier("home.favorites")
                     }
                     if !recentlyAdded.isEmpty {
                         row("Recently Added", seeAll: recentlyAdded.first?.kind == .audio ? .music : .videos, items: recentlyAdded)
@@ -47,22 +53,24 @@ struct HomeView: View {
         }
     }
 
-    private func header(_ title: String, seeAll: LibrarySection) -> some View {
+    private func header(_ title: String, seeAll: LibrarySection?) -> some View {
         HStack {
             Text(title)
                 .font(.inter(16, .medium))
                 .foregroundStyle(Theme.textBright)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
-            Button("See All") { navigation.section = seeAll }
-                .buttonStyle(.plain)
-                .font(.inter(14))
-                .foregroundStyle(Theme.accentText)
-                .focusEffectDisabled()
+            if let seeAll {
+                Button("See All") { navigation.section = seeAll }
+                    .buttonStyle(.plain)
+                    .font(.inter(14))
+                    .foregroundStyle(Theme.accentText)
+                    .focusEffectDisabled()
+            }
         }
     }
 
-    private func row(_ title: String, seeAll: LibrarySection, items: [MediaItem]) -> some View {
+    private func row(_ title: String, seeAll: LibrarySection?, items: [MediaItem]) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             header(title, seeAll: seeAll)
             ScrollView(.horizontal) {

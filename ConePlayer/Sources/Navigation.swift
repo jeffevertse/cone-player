@@ -75,4 +75,6 @@ final class Navigation {
     var isCustomizingControlBar = false
     /// Add Subtitles, chosen from a menu.
     var subtitleRequest: SubtitleRequest?
+    /// Export Playlist…: shows the save panel for this playlist.
+    var playlistToExport: Playlist?
 }

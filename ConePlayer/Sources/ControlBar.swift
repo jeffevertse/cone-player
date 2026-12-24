@@ -4,6 +4,8 @@ import SwiftUI
 /// between the centre and right groups, or two rows with the seek bar on top.
 struct ControlBar: View {
     @Environment(PlayerController.self) private var player
+    @Environment(FavoritesStore.self) private var favorites
+    @Environment(AudioTrackStore.self) private var audioTracksStore
     @Environment(Navigation.self) private var navigation
     @State private var isShowingQueue = false
     @State private var propertiesItem: MediaItem?
@@ -93,6 +95,14 @@ struct ControlBar: View {
             }
         case .replay:
             IconButton("arrow.counterclockwise", label: "Replay") { player.seek(toSeconds: 0) }
+        case .favorite:
+            let isFavorite = player.current.map(favorites.contains) ?? false
+            IconButton(
+                isFavorite ? "heart.fill" : "heart",
+                label: isFavorite ? "Remove from Favorites" : "Add to Favorites",
+                tint: isFavorite ? Theme.accentText : Theme.textSecondary
+            ) { if let current = player.current { favorites.toggle(current) } }
+            .accessibilityIdentifier("controlbar.Favorite")
         case .repeatMode:
             IconButton(
                 player.repeatMode == .one ? "repeat.1" : "repeat",
@@ -112,7 +122,8 @@ struct ControlBar: View {
         case .playbackSpeed:
             speedMenu
         case .audioTrack:
-            trackMenu("waveform", label: "Audio Track", tracks: player.audioTracks, allowsOff: false) {
+            trackMenu("waveform", label: "Audio Track", tracks: player.audioTracks, allowsOff: false,
+                      addFile: addAudioFile, addFileTitle: "Add Audio Track…") {
                 player.selectAudioTrack($0 ?? "")
             }
         case .subtitles:
@@ -236,6 +247,11 @@ struct ControlBar: View {
     }
 
     /// Add Subtitles for the video playing, or nothing for audio and streams.
+    private var addAudioFile: (() -> Void)? {
+        guard let current = player.current, current.kind == .video, !current.isStream else { return nil }
+        return { audioTracksStore.chooseFiles(for: current, player: player) }
+    }
+
     private var addSubtitleFile: (() -> Void)? {
         guard let current = player.current, current.kind == .video, !current.isStream else { return nil }
         return { navigation.subtitleRequest = SubtitleRequest(videos: [current], place: current.folderName) }
@@ -247,6 +263,7 @@ struct ControlBar: View {
         tracks: [PlayerController.Track],
         allowsOff: Bool,
         addFile: (() -> Void)? = nil,
+        addFileTitle: String = "Add Subtitle File…",
         select: @escaping (String?) -> Void
     ) -> some View {
         Menu {
@@ -257,11 +274,11 @@ struct ControlBar: View {
                 Toggle(track.name, isOn: .init(get: { track.isSelected }, set: { _ in select(track.id) }))
             }
             if tracks.isEmpty {
-                Text("No \(label) Tracks")
+                Text(label == "Subtitles" ? "No Subtitle Tracks" : "No Audio Tracks")
             }
             if let addFile {
                 Divider()
-                Button("Add Subtitle File…", action: addFile)
+                Button(addFileTitle, action: addFile)
             }
         } label: {
             Image(systemName: systemImage)

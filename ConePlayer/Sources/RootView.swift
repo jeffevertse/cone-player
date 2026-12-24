@@ -68,6 +68,7 @@ struct RootView: View {
         .sheet(isPresented: Bindable(navigation).isCustomizingControlBar) {
             CustomizeControlBarSheet()
         }
+        .playlistExporter(navigation)
         .sheet(item: Bindable(navigation).subtitleRequest) { request in
             AddSubtitlesSheet(request: request)
         }

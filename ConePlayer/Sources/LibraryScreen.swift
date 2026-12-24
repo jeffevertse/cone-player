@@ -6,6 +6,8 @@ struct LibraryScreen: View {
     @Environment(Navigation.self) private var navigation
     @Environment(PlaybackHistory.self) private var history
     @Environment(PlaylistStore.self) private var playlists
+    @Environment(FavoritesStore.self) private var favorites
+    @Environment(AudioTrackStore.self) private var audioTracks
     @Environment(NetworkBrowser.self) private var browser
     @Environment(MediaInfoStore.self) private var mediaInfo
     @State private var query = ""
@@ -304,6 +306,7 @@ struct LibraryScreen: View {
                 if isWatched(item) { history.markUnwatched(item) } else { history.markFinished(item) }
             }
         }
+        Button(favorites.contains(item) ? "Remove from Favorites" : "Add to Favorites") { favorites.toggle(item) }
         addToPlaylistMenu([item])
         Divider()
         if item.isStream {
@@ -320,6 +323,10 @@ struct LibraryScreen: View {
         if item.kind == .video && !item.isStream {
             Button("Add Subtitles…") {
                 navigation.subtitleRequest = SubtitleRequest(videos: [item], place: item.folderName)
+            }
+            Button("Add Audio Track…") { audioTracks.chooseFiles(for: item, player: player) }
+            if !audioTracks.tracks(for: item).isEmpty {
+                Button("Remove Added Audio Tracks") { audioTracks.removeAll(from: item) }
             }
         }
         Button("Properties…") { propertiesItem = item }

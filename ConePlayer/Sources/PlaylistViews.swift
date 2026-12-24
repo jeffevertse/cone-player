@@ -84,7 +84,7 @@ struct PlaylistList: View {
     }
 }
 
-/// Play, Shuffle and Add to Queue for a whole playlist, as in the Figma's playlist menu.
+/// Play, Shuffle, Add to Queue and Export for a whole playlist, as in the Figma's playlist menu.
 struct PlaylistPlayButtons: View {
     let playlist: Playlist
     @Environment(PlaylistStore.self) private var playlists
@@ -99,6 +99,8 @@ struct PlaylistPlayButtons: View {
             .disabled(items.isEmpty)
         Button("Add to Queue") { player.addToQueue(items) }
             .disabled(items.isEmpty)
+        Button("Export Playlist…") { navigation.playlistToExport = playlist }
+            .disabled(playlist.files.isEmpty)
         let videos = items.filter { $0.kind == .video && !$0.isStream }
         if !videos.isEmpty {
             Button("Add Subtitles…") {
