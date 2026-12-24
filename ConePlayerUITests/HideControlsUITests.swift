@@ -25,7 +25,8 @@ final class HideControlsUITests: XCTestCase {
         app.descendants(matching: .any)[identifier].firstMatch
     }
 
-    /// A silent, grey 30-second H.264 video, made here so the test needs no media files.
+    /// A silent, grey 30-second H.264 video at 25 fps, made here so the test needs no media files.
+    /// (At 1 fps VLC's decoder holds frames back for seconds, and the video stays black.)
     @MainActor private func greyVideo() async throws -> URL {
         let url = folder.appending(path: "grey.mp4")
         let writer = try AVAssetWriter(outputURL: url, fileType: .mp4)
@@ -39,7 +40,7 @@ final class HideControlsUITests: XCTestCase {
         writer.add(input)
         writer.startWriting()
         writer.startSession(atSourceTime: .zero)
-        for second in 0...30 {
+        for frameIndex in 0...750 {
             while !input.isReadyForMoreMediaData { try await Task.sleep(for: .milliseconds(10)) }
             var buffer: CVPixelBuffer?
             CVPixelBufferCreate(nil, 320, 180, kCVPixelFormatType_32BGRA, nil, &buffer)
@@ -47,7 +48,7 @@ final class HideControlsUITests: XCTestCase {
             CVPixelBufferLockBaseAddress(frame, [])
             memset(CVPixelBufferGetBaseAddress(frame), 0x60, CVPixelBufferGetDataSize(frame))
             CVPixelBufferUnlockBaseAddress(frame, [])
-            adaptor.append(frame, withPresentationTime: CMTime(value: CMTimeValue(second), timescale: 1))
+            adaptor.append(frame, withPresentationTime: CMTime(value: CMTimeValue(frameIndex), timescale: 25))
         }
         input.markAsFinished()
         await writer.finishWriting()
