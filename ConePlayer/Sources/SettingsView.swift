@@ -79,8 +79,9 @@ struct SettingsView: View {
                     .padding(.leading, 24)
                 Spacer()
             }
-            .frame(height: 50)
-            .background(Theme.well)
+            .frame(height: Theme.headerHeight)
+            .background(Theme.settingsHeader)
+            .overlay(alignment: .bottom) { Theme.barStroke.frame(height: 1) }
 
             HStack(spacing: 0) {
                 sidebar

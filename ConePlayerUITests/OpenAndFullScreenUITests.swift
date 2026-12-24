@@ -90,27 +90,29 @@ final class OpenAndFullScreenUITests: XCTestCase {
         XCTAssertEqual(app.windows.count, 1)
     }
 
+    /// The library's header strip, like Settings', keeps its row centred in a window and
+    /// in full screen.
     @MainActor
-    func testTopBarIsCentredInFullScreen() {
+    func testLibraryHeaderInAWindowAndFullScreen() {
         XCTAssertTrue(element("home.welcome").waitForExistence(timeout: 10))
-        let bar = element("topbar"), button = element("topbar.fullScreen")
-        XCTAssertTrue(bar.exists && button.exists)
-        XCTAssertEqual(bar.frame.height, 40, accuracy: 0.5)
-
-        // In a window the row lines up with the traffic lights, about 16pt down.
-        XCTAssertEqual(button.frame.midY - bar.frame.minY, 16, accuracy: 1)
+        let header = element("library.header"), button = element("topbar.fullScreen")
+        XCTAssertTrue(header.exists && button.exists)
+        // The row is centred in the 50pt strip at the top of the window.
+        let window = app.windows.firstMatch
+        XCTAssertEqual(header.frame.midY - window.frame.minY, 25, accuracy: 1)
+        XCTAssertEqual(button.frame.midY, header.frame.midY, accuracy: 1)
         XCTAssertEqual(button.label, "Enter Full Screen")
 
         button.click()
         XCTAssertTrue(waitForLabel(button, "Exit Full Screen"))
         waitForFullScreenAnimation()
-        XCTAssertEqual(button.frame.midY, bar.frame.midY, accuracy: 1)
-        XCTAssertEqual(bar.frame.height, 40, accuracy: 0.5)
+        XCTAssertEqual(header.frame.midY - window.frame.minY, 25, accuracy: 1)
+        XCTAssertEqual(button.frame.midY, header.frame.midY, accuracy: 1)
 
         button.click()
         XCTAssertTrue(waitForLabel(button, "Enter Full Screen"))
         waitForFullScreenAnimation()
-        XCTAssertEqual(button.frame.midY - bar.frame.minY, 16, accuracy: 1)
+        XCTAssertEqual(button.frame.midY, header.frame.midY, accuracy: 1)
     }
 
     private func waitForLabel(_ element: XCUIElement, _ label: String) -> Bool {

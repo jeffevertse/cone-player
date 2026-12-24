@@ -11,6 +11,7 @@ struct LibraryScreen: View {
     @Environment(NetworkBrowser.self) private var browser
     @Environment(MediaInfoStore.self) private var mediaInfo
     @State private var query = ""
+    @State private var isFullScreen = false
     /// The sort chosen in each section; unset means the section's default.
     @State private var sorts: [LibrarySection: LibrarySort] = [:]
     /// The file whose Properties sheet is open.
@@ -112,14 +113,14 @@ struct LibraryScreen: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 17) {
+        VStack(alignment: .leading, spacing: 20) {
+            // In the window's header strip (see RootView).
             toolbar
-            Rectangle().fill(Theme.panel).frame(height: 1)
             content
         }
-        .padding([.horizontal, .top], 20)
+        .padding(.horizontal, 20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Theme.canvas)
+        .background { Theme.canvas.padding(.top, Theme.headerHeight) } // the header strip shows above
         .sheet(item: Binding(
             get: { newPlaylistItems.map(PendingPlaylist.init) },
             set: { newPlaylistItems = $0?.items }
@@ -202,8 +203,21 @@ struct LibraryScreen: View {
                 }
             }
             SearchField(text: $query, isFocused: Bindable(navigation).isSearchFocused)
+            IconButton(isFullScreen ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right",
+                       label: isFullScreen ? "Exit Full Screen" : "Enter Full Screen") {
+                NSApp.keyWindow?.toggleFullScreen(nil)
+            }
+            .accessibilityIdentifier("topbar.fullScreen")
         }
-        .frame(height: 34)
+        .frame(height: Theme.headerHeight)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("library.header")
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.willEnterFullScreenNotification)) { _ in
+            isFullScreen = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.willExitFullScreenNotification)) { _ in
+            isFullScreen = false
+        }
     }
 
     /// Names the original order after what it is.

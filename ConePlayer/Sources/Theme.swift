@@ -3,28 +3,30 @@ import SwiftUI
 
 /// Design tokens for Cone Player.
 enum Theme {
-    // Dark values are from the VLC Redesign (Community) Figma; light values are
-    // derived from them, keeping text at 4.5:1 or better on its background.
+    // Dark values are from the VLC Redesign (Community) Figma. Light is a clean white:
+    // grey only for the sidebar, fields, tracks and hairlines, with text at 4.5:1 or
+    // better on every surface it sits on.
 
     // MARK: Surfaces
-    static let canvas = Color(light: 0xF2F2F2, dark: 0x0E0E0E)        // window and library background
-    static let panel = Color(light: 0xFFFFFF, dark: 0x191919)         // sidebar panel, control bar
-    static let bar = Color(light: 0xFAFAFA, dark: 0x1B1B1B)           // top bar, miniplayer
-    static let barStroke = Color(light: 0xE0E0E0, dark: 0x222222)
-    static let field = Color(light: 0xE8E8E8, dark: 0x151515)         // search field
-    static let thumbnail = Color(light: 0xE4E4E4, dark: 0x171717)
-    static let preview = Color(light: 0xD6D6D6, dark: 0x303030)
-    static let well = Color(light: 0xE6E6E6, dark: 0x090909)          // progress and volume tracks
-    static let wedge = Color(light: 0xCFCFCF, dark: 0x262626)
-    static let selectedFill = Color(light: 0xEDEDED, dark: 0x222222)  // selected settings category
+    static let canvas = Color(light: 0xFFFFFF, dark: 0x0E0E0E)        // window and library background
+    static let panel = Color(light: 0xF7F7F8, dark: 0x191919)         // sidebar panel, control bar
+    static let bar = Color(light: 0xFFFFFF, dark: 0x1B1B1B)           // top bar, miniplayer
+    static let barStroke = Color(light: 0xEBEBED, dark: 0x222222)
+    static let field = Color(light: 0xF2F2F4, dark: 0x151515)         // search field
+    static let thumbnail = Color(light: 0xEFEFF1, dark: 0x171717)
+    static let preview = Color(light: 0xE4E4E8, dark: 0x303030)
+    static let well = Color(light: 0xE8E8EC, dark: 0x090909)          // progress and volume tracks
+    static let wedge = Color(light: 0xD9D9DE, dark: 0x262626)
+    static let settingsHeader = Color(light: 0xFFFFFF, dark: 0x090909) // Settings window's title strip
+    static let selectedFill = Color(light: 0xE8E8EC, dark: 0x222222)  // selected settings category
 
     // MARK: Text and icons
-    static let textPrimary = Color(light: 0x333333, dark: 0x969696)
-    static let textSecondary = Color(light: 0x555555, dark: 0x8F8F8F)
-    static let textMuted = Color(light: 0x6E6E6E, dark: 0x6B6B6B)
-    static let separator = Color(light: 0xB8B8B8, dark: 0x404040)
-    static let textBright = Color(light: 0x1A1A1A, dark: 0xC6C6C6)
-    static let selectedText = Color(light: 0x111111, dark: 0xEAEAEA)
+    static let textPrimary = Color(light: 0x3A3A3F, dark: 0x969696)
+    static let textSecondary = Color(light: 0x5C5C62, dark: 0x8F8F8F)
+    static let textMuted = Color(light: 0x666669, dark: 0x6B6B6B)
+    static let separator = Color(light: 0xC7C7CC, dark: 0x404040)
+    static let textBright = Color(light: 0x1D1D1F, dark: 0xC6C6C6)
+    static let selectedText = Color(light: 0x1D1D1F, dark: 0xEAEAEA)
 
     // MARK: Accent
     // The accent chosen in Settings › Interface (orange by default), from `CurrentAccent`.
@@ -51,6 +53,8 @@ enum Theme {
     /// row is this tall and pinned to the top: the mark, title and buttons line up with them.
     static let titleRowHeight: CGFloat = 32
     static let controlBarHeight: CGFloat = 54
+    /// The header strip of the library and Settings windows.
+    static let headerHeight: CGFloat = 50
     static let sidebarWidth: CGFloat = 217
 }
 

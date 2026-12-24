@@ -9,18 +9,29 @@ struct RootView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TopBar()
-                .opacity(controls.isHidden ? 0 : 1)
-                .allowsHitTesting(!controls.isHidden)
-                .accessibilityHidden(controls.isHidden)
-                .onHover { controls.pointer(isOver: "top", $0) }
+            if navigation.screen == .player {
+                TopBar()
+                    .opacity(controls.isHidden ? 0 : 1)
+                    .allowsHitTesting(!controls.isHidden)
+                    .accessibilityHidden(controls.isHidden)
+                    .onHover { controls.pointer(isOver: "top", $0) }
+            }
             ZStack(alignment: .bottomTrailing) {
                 switch navigation.screen {
                 case .library:
+                    // Laid out like Settings: one header strip across the window, with the
+                    // library's toolbar in it, and the sidebar below.
                     HStack(spacing: 0) {
                         Sidebar()
+                            .padding(.top, Theme.headerHeight)
                         LibraryScreen()
                     }
+                    .background(alignment: .top) {
+                        Theme.settingsHeader
+                            .frame(height: Theme.headerHeight)
+                            .overlay(alignment: .bottom) { Theme.barStroke.frame(height: 1) }
+                    }
+                    .overlay(alignment: .topLeading) { HeaderMark() }
                     if player.current != nil && player.settings.showsMiniplayer {
                         Miniplayer()
                             .padding(6)
@@ -192,13 +203,33 @@ struct IconButton: View {
     }
 }
 
+/// The cone beside the traffic lights in the library's header, or at the edge in full
+/// screen, where the traffic lights are hidden.
+private struct HeaderMark: View {
+    @State private var isFullScreen = false
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Color.clear.frame(width: isFullScreen ? 14 : 71, height: 1)
+            AppMark()
+        }
+        .frame(height: isFullScreen ? Theme.headerHeight : Theme.titleRowHeight)
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.willEnterFullScreenNotification)) { _ in
+            isFullScreen = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.willExitFullScreenNotification)) { _ in
+            isFullScreen = false
+        }
+    }
+}
+
 // MARK: - Sidebar
 
 private struct Sidebar: View {
     @Environment(Navigation.self) private var navigation
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 8) {
             ForEach(LibrarySection.allCases) { section in
                 row(section.rawValue, systemImage: section.systemImage, isSelected: navigation.section == section) {
                     navigation.section = section
@@ -209,10 +240,9 @@ private struct Sidebar: View {
             }
             Spacer()
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(6)
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(Theme.panel, in: .rect(cornerRadius: 6))
+        .background(Theme.panel.opacity(0.95), in: .rect(cornerRadius: 6))
         .padding(8)
         .frame(width: Theme.sidebarWidth)
     }
@@ -220,18 +250,21 @@ private struct Sidebar: View {
     private func row(_ title: String, systemImage: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 8) {
+                // As in Settings' sidebar.
                 Image(systemName: systemImage)
-                    .font(.system(size: 14))
+                    .font(.system(size: 16))
                     .foregroundStyle(isSelected ? Theme.accentText : Theme.textSecondary)
-                    .frame(width: 30, height: 32)
+                    .frame(width: 32, height: 32)
                 Text(title)
-                    .font(.inter(14, isSelected ? .medium : .regular))
-                    .foregroundStyle(isSelected ? Theme.textBright : Theme.textSecondary)
+                    .foregroundStyle(isSelected ? Theme.selectedText : Theme.textSecondary)
                 Spacer(minLength: 0)
             }
+            .padding(4)
+            .background(isSelected ? Theme.selectedFill : .clear, in: .rect(cornerRadius: 2))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .focusEffectDisabled()
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("sidebar.\(title)")
     }
