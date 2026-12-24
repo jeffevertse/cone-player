@@ -110,7 +110,9 @@ struct SettingsView: View {
             }
         }
         .frame(width: 1048)
-        .frame(minHeight: 760, maxHeight: .infinity)
+        // Tall enough for the whole sidebar (12 panes); taller content would be centred and
+        // push the header under the window's top edge.
+        .frame(minHeight: 820, maxHeight: .infinity, alignment: .top)
         .background(Theme.canvas)
         .ignoresSafeArea()
         .containerBackground(Theme.canvas, for: .window)
