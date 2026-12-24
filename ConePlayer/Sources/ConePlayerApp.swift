@@ -102,6 +102,11 @@ struct ConePlayerApp: App {
                 Button("Show Player") { navigation.screen = .player }
                     .keyboardShortcut(shortcuts.menuShortcut(for: .showPlayer))
                     .disabled(player.current == nil)
+                Button("Customize Control Bar…") {
+                    navigation.screen = .player
+                    navigation.isCustomizingControlBar = true
+                }
+                .disabled(player.current == nil)
                 Divider()
             }
             CommandGroup(after: .textEditing) {
@@ -218,7 +223,10 @@ enum UITesting {
 
     static func freshDefaults() -> UserDefaults {
         let suite = "com.jeffevertse.ConePlayer.UITesting"
-        UserDefaults.standard.removePersistentDomain(forName: suite)
+        // A test that relaunches passes -UITestingKeep to see what the first launch saved.
+        if !ProcessInfo.processInfo.arguments.contains("-UITestingKeep") {
+            UserDefaults.standard.removePersistentDomain(forName: suite)
+        }
         return UserDefaults(suiteName: suite) ?? .standard
     }
 }

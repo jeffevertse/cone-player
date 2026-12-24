@@ -290,6 +290,7 @@ private struct SubtitlesPane: View {
 
 private struct InterfacePane: View {
     @Environment(SettingsStore.self) private var settings
+    @State private var isCustomizing = false
 
     var body: some View {
         @Bindable var settings = settings
@@ -328,7 +329,12 @@ private struct InterfacePane: View {
                 SegmentedValues(selection: $settings.controlsHideDelay, options: [2, 3, 5, 10]) { "\($0)s" }
             }
             .disabled(settings.controlsAutoHide == .never)
+            SettingsRow("Control bar", info: "Choose one or two rows and which buttons it shows. Also in View › Customize Control Bar.") {
+                Button("Customize…") { isCustomizing = true }
+                    .accessibilityIdentifier("settings.customizeControlBar")
+            }
         }
+        .sheet(isPresented: $isCustomizing) { CustomizeControlBarSheet() }
     }
 }
 

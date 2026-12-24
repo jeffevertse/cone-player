@@ -32,6 +32,7 @@ Cone Player is an independent project. It is not affiliated with or endorsed by 
 - Player screens from the Figma: video, and "Player – Music" with blurred artwork and waveform progress bar
 - Controls hide while a video plays and the pointer rests (Settings › Interface: always, in full screen only or never, after 2–10 s); moving the pointer brings them back. Never while paused or with VoiceOver on
 - Control bar: previous/next through the library list, ±10s, play/pause, seek, VLC's 0–200% wedge volume, audio track and subtitle menus, queue
+- Customize Control Bar (View menu, the bar's right-click menu, or Settings › Interface): one row, or two rows with the seek bar on top, and drag items such as Stop, Replay, Playback Speed, Full Screen, the title or folder name into its left, centre and right groups. Right-click an item for the same commands without dragging
 - Light theme and accent colours: Settings › Interface › Theme switches between Dark (the original design), Light and System, and Accent color picks one of the Figma's nine colours (orange is the original)
 - Welcome window on a new install: a folder to start with, theme and colour, and the basic shortcuts; Help › Welcome to Cone Player shows it again
 - Add Subtitles: for one video (its menu, or the player's Subtitles menu) tick subtitle files from anywhere; for a folder or playlist, choose a folder of subtitles and each video gets the one with its name or episode number (S01E02). They load every time the video plays

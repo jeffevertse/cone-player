@@ -70,6 +70,7 @@ final class Navigation {
     var isSearchFocused = false
     var isOpeningStream = false
     var isShowingOnboarding = false
+    var isCustomizingControlBar = false
     /// Add Subtitles, chosen from a menu.
     var subtitleRequest: SubtitleRequest?
 }

@@ -1,67 +1,224 @@
 import SwiftUI
 
-/// The 54pt control bar from the Figma: transport, time, progress, volume and track menus.
+/// The control bar from the Figma, built from the saved layout: one 54pt row with the seek bar
+/// between the centre and right groups, or two rows with the seek bar on top.
 struct ControlBar: View {
     @Environment(PlayerController.self) private var player
     @Environment(Navigation.self) private var navigation
     @State private var isShowingQueue = false
+    @State private var propertiesItem: MediaItem?
+
+    private static let speeds: [Double] = [0.5, 0.75, 1, 1.25, 1.5, 2]
 
     var body: some View {
-        HStack(spacing: 20) {
-            HStack(spacing: 8) {
-                IconButton("backward.end.fill", label: "Previous") { player.previous() }
-                IconButton("gobackward.\(player.settings.jumpInterval)", label: "Back \(player.settings.jumpInterval) Seconds") { player.jumpBack() }
-                PlayButton()
-                IconButton("goforward.\(player.settings.jumpInterval)", label: "Forward \(player.settings.jumpInterval) Seconds") { player.jumpForward() }
-                IconButton("forward.end.fill", label: "Next") { player.next() }
-                    .disabled(!player.hasNext)
-                    .opacity(player.hasNext ? 1 : 0.4)
-            }
-
-            HStack(spacing: 8) {
-                TimeLabel(text: player.elapsed.clockString)
-                ProgressTrack(style: player.current?.kind == .audio ? .waveform : .bar)
-                    .frame(height: 28)
-                TimeLabel(text: player.duration.clockString)
-            }
-
-            HStack(spacing: 8) {
-                Button { player.toggleMute() } label: {
-                    Image(systemName: player.isMuted ? "speaker.slash" : "speaker.wave.2")
-                        .font(.system(size: 14))
-                        .foregroundStyle(Theme.textSecondary)
-                        .frame(width: 24, height: 28)
-                        .contentShape(.rect)
+        let layout = player.settings.controlBarLayout
+        Group {
+            switch layout.style {
+            case .oneRow:
+                HStack(spacing: 20) {
+                    zone(layout.leading)
+                    zone(layout.center)
+                    seekBar
+                    zone(layout.trailing)
                 }
-                .buttonStyle(.plain)
-                .focusEffectDisabled()
-                .help(player.isMuted ? "Unmute (⌥⌘↓)" : "Mute (⌥⌘↓)")
-                .accessibilityLabel(player.isMuted ? "Unmute" : "Mute")
-                VolumeWedge()
-                    .frame(width: 88, height: 28)
-            }
-
-            HStack(spacing: 12) {
-                IconButton(
-                    player.isRecording ? "record.circle.fill" : "record.circle",
-                    label: player.isRecording ? "Stop Recording" : "Start Recording",
-                    tint: player.isRecording ? .red : Theme.textSecondary
-                ) { player.toggleRecording() }
-                trackMenu("waveform", label: "Audio Track", tracks: player.audioTracks, allowsOff: false) {
-                    player.selectAudioTrack($0 ?? "")
+                .frame(height: Theme.controlBarHeight)
+            case .twoRows:
+                VStack(spacing: 0) {
+                    seekBar
+                        .frame(height: 40)
+                    // Equal flexible sides keep the centre group in the middle.
+                    HStack(spacing: 20) {
+                        zone(layout.leading)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        zone(layout.center)
+                            .fixedSize()
+                        zone(layout.trailing)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                    }
+                    .frame(height: 44)
                 }
-                trackMenu("captions.bubble", label: "Subtitles", tracks: player.subtitleTracks, allowsOff: true, addFile: addSubtitleFile) {
-                    player.selectSubtitleTrack($0)
-                }
-                IconButton("list.bullet", label: "Queue") { isShowingQueue.toggle() }
-                    .popover(isPresented: $isShowingQueue, arrowEdge: .top) { QueueList() }
+                .padding(.bottom, 6)
             }
         }
         .padding(.horizontal, 20)
-        .frame(height: Theme.controlBarHeight)
         .background(Theme.panel.opacity(0.95))
         .overlay(alignment: .top) { Theme.barStroke.frame(height: 1) }
+        .contextMenu {
+            Button("Customize Control Bar…") { navigation.isCustomizingControlBar = true }
+        }
         .disabled(player.current == nil)
+        .sheet(item: $propertiesItem) { PropertiesSheet(item: $0) }
+    }
+
+    private var seekBar: some View {
+        HStack(spacing: 8) {
+            TimeLabel(text: player.elapsed.clockString)
+            ProgressTrack(style: player.current?.kind == .audio ? .waveform : .bar)
+                .frame(height: 28)
+            TimeLabel(text: player.duration.clockString)
+        }
+    }
+
+    private func zone(_ items: [ControlItem]) -> some View {
+        HStack(spacing: 8) {
+            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                view(for: item)
+            }
+        }
+    }
+
+    @ViewBuilder private func view(for item: ControlItem) -> some View {
+        let jump = player.settings.jumpInterval
+        switch item {
+        case .spacer:
+            Color.clear.frame(width: 16, height: 28)
+        case .divider:
+            Theme.barStroke.frame(width: 1, height: 20)
+        case .previous:
+            IconButton("backward.end.fill", label: "Previous") { player.previous() }
+        case .jumpBack:
+            IconButton("gobackward.\(jump)", label: "Back \(jump) Seconds") { player.jumpBack() }
+        case .playPause:
+            PlayButton()
+        case .jumpForward:
+            IconButton("goforward.\(jump)", label: "Forward \(jump) Seconds") { player.jumpForward() }
+        case .next:
+            IconButton("forward.end.fill", label: "Next") { player.next() }
+                .disabled(!player.hasNext)
+                .opacity(player.hasNext ? 1 : 0.4)
+        case .stop:
+            IconButton("stop.fill", label: "Stop") {
+                player.stop()
+                navigation.screen = .library
+            }
+        case .replay:
+            IconButton("arrow.counterclockwise", label: "Replay") { player.seek(toSeconds: 0) }
+        case .volume:
+            volume
+        case .playbackSpeed:
+            speedMenu
+        case .audioTrack:
+            trackMenu("waveform", label: "Audio Track", tracks: player.audioTracks, allowsOff: false) {
+                player.selectAudioTrack($0 ?? "")
+            }
+        case .subtitles:
+            trackMenu("captions.bubble", label: "Subtitles", tracks: player.subtitleTracks, allowsOff: true, addFile: addSubtitleFile) {
+                player.selectSubtitleTrack($0)
+            }
+        case .record:
+            IconButton(
+                player.isRecording ? "record.circle.fill" : "record.circle",
+                label: player.isRecording ? "Stop Recording" : "Start Recording",
+                tint: player.isRecording ? .red : Theme.textSecondary
+            ) { player.toggleRecording() }
+        case .queue:
+            IconButton("list.bullet", label: "Queue") { isShowingQueue.toggle() }
+                .popover(isPresented: $isShowingQueue, arrowEdge: .top) { QueueList() }
+        case .fullScreen:
+            IconButton("arrow.up.left.and.arrow.down.right", label: "Toggle Full Screen") {
+                NSApp.keyWindow?.toggleFullScreen(nil)
+            }
+        case .title:
+            Text(Self.shortened(player.displayTitle, to: 40))
+                .font(.inter(13))
+                .foregroundStyle(Theme.textPrimary)
+                .lineLimit(1)
+                .fixedSize()
+                .help(player.displayTitle)
+                .accessibilityIdentifier("controlbar.title")
+        case .folderName:
+            Button { navigation.screen = .library } label: {
+                Label(Self.shortened(player.current?.folderName ?? ""), systemImage: "folder")
+                    .font(.inter(13))
+                    .foregroundStyle(Theme.textSecondary)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .focusEffectDisabled()
+            .help("Show Library")
+        case .properties:
+            IconButton("info.circle", label: "Properties") { propertiesItem = player.current }
+        case .goHome:
+            IconButton("house", label: "Go Home") {
+                navigation.section = .home
+                navigation.screen = .library
+            }
+        case .playlists:
+            IconButton("list.triangle", label: "Playlists") {
+                navigation.section = .playlists
+                navigation.screen = .library
+            }
+        case .settings:
+            SettingsLink {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 15))
+                    .foregroundStyle(Theme.textSecondary)
+                    .frame(width: 30, height: 28)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .focusEffectDisabled()
+            .help("Settings")
+            .accessibilityLabel("Settings")
+        case .quit:
+            IconButton("rectangle.portrait.and.arrow.right", label: "Quit Cone Player") { NSApp.terminate(nil) }
+        }
+    }
+
+    /// Long folder names keep their start and end, so the bar keeps its room.
+    static func shortened(_ name: String, to length: Int = 28) -> String {
+        guard name.count > length else { return name }
+        return "\(name.prefix(length / 2 - 1))…\(name.suffix(length / 2 - 1))"
+    }
+
+    private var volume: some View {
+        HStack(spacing: 8) {
+            Button { player.toggleMute() } label: {
+                Image(systemName: player.isMuted ? "speaker.slash" : "speaker.wave.2")
+                    .font(.system(size: 14))
+                    .foregroundStyle(Theme.textSecondary)
+                    .frame(width: 24, height: 28)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .focusEffectDisabled()
+            .help(player.isMuted ? "Unmute (⌥⌘↓)" : "Mute (⌥⌘↓)")
+            .accessibilityLabel(player.isMuted ? "Unmute" : "Mute")
+            VolumeWedge()
+                .frame(width: 88, height: 28)
+        }
+    }
+
+    private var speedMenu: some View {
+        @Bindable var settings = player.settings
+        let rate = settings.playbackRate
+        return Menu {
+            Picker("Speed", selection: $settings.playbackRate) {
+                ForEach(Self.speeds, id: \.self) { speed in
+                    Text(speed == 1 ? "Normal" : "\(speed.formatted())×").tag(speed)
+                }
+            }
+            .pickerStyle(.inline)
+        } label: {
+            if rate == 1 {
+                Image(systemName: "gauge.with.dots.needle.67percent")
+            } else {
+                Text("\(rate.formatted())×").font(.inter(12, .medium))
+            }
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .tint(Theme.textSecondary)
+        .fixedSize()
+        .frame(minWidth: 30, minHeight: 32)
+        .foregroundStyle(rate == 1 ? Theme.textSecondary : Theme.accentText)
+        .help("Playback Speed")
+        .accessibilityLabel("Playback Speed")
+        .accessibilityValue(rate == 1 ? "Normal" : "\(rate.formatted()) times")
+        .accessibilityIdentifier("controlbar.Playback Speed")
     }
 
     /// Add Subtitles for the video playing, or nothing for audio and streams.

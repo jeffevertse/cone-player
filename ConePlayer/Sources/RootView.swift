@@ -65,6 +65,9 @@ struct RootView: View {
         .onChange(of: player.savedRecording) { _, url in
             if url != nil { library.rescan() }
         }
+        .sheet(isPresented: Bindable(navigation).isCustomizingControlBar) {
+            CustomizeControlBarSheet()
+        }
         .sheet(item: Bindable(navigation).subtitleRequest) { request in
             AddSubtitlesSheet(request: request)
         }

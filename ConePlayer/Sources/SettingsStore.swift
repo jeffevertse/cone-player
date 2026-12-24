@@ -144,6 +144,11 @@ final class SettingsStore {
         didSet { if videoEffects != oldValue { changed("videoEffects", (try? JSONEncoder().encode(videoEffects)) ?? Data()) } }
     }
 
+    /// What the player's control bar shows, from Customize Control Bar.
+    var controlBarLayout = ControlBarLayout() {
+        didSet { if controlBarLayout != oldValue { changed("controlBarLayout", (try? JSONEncoder().encode(controlBarLayout)) ?? Data()) } }
+    }
+
     /// Keyboard shortcuts, as changed in Settings › Controls.
     var shortcuts = ShortcutMap() {
         didSet { changed("shortcuts", (try? JSONEncoder().encode(shortcuts)) ?? Data()) }
@@ -218,6 +223,9 @@ final class SettingsStore {
         showsMiniplayer = defaults.object(forKey: "showsMiniplayer") as? Bool ?? showsMiniplayer
         controlsAutoHide = defaults.string(forKey: "controlsAutoHide").flatMap(ControlsAutoHide.init(rawValue:)) ?? .always
         controlsHideDelay = defaults.object(forKey: "controlsHideDelay") as? Int ?? controlsHideDelay
+        if let data = defaults.data(forKey: "controlBarLayout"), let saved = try? JSONDecoder().decode(ControlBarLayout.self, from: data) {
+            controlBarLayout = saved
+        }
         if let data = defaults.data(forKey: "videoEffects"), let saved = try? JSONDecoder().decode(VideoEffects.self, from: data) {
             videoEffects = saved
         }
