@@ -24,18 +24,18 @@ struct PropertiesSheet: View {
             }
 
             Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 16, verticalSpacing: 8) {
-                row("Kind", item.isStream ? "Network stream" : item.kind == .video ? "Video" : "Audio")
+                row("Kind", item.isStream ? L("Network stream") : item.kind == .video ? L("Video") : L("Audio"))
                 row(item.isStream ? "URL" : "Location", item.isStream ? item.url.absoluteString : item.url.path)
-                row("Size", info?.fileSize.map { $0.formatted(.byteCount(style: .file)) })
+                row("Size", info?.fileSize.map { $0.formatted(.byteCount(style: .file).locale(Loc.shared.locale)) })
                 row("Length", info?.duration?.clockString)
                 row("Artist", info?.artist)
                 row("Album", info?.album)
                 row("Track", info?.trackNumber.map(String.init))
                 row("Disc", info?.discNumber.map(String.init))
                 if !item.isStream, item.dateAdded != .distantPast {
-                    row("Added", item.dateAdded.formatted(date: .abbreviated, time: .shortened))
+                    row("Added", item.dateAdded.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(Loc.shared.locale)))
                 }
-                row("Last played", history.entry(for: item)?.lastPlayed.formatted(date: .abbreviated, time: .shortened))
+                row("Last played", history.entry(for: item)?.lastPlayed.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened).locale(Loc.shared.locale)))
                 row("Played", playedText)
             }
 
@@ -62,12 +62,12 @@ struct PropertiesSheet: View {
 
     private var playedText: String? {
         guard let entry = history.entry(for: item) else { return nil }
-        if entry.isFinished { return "Watched" }
+        if entry.isFinished { return L("Watched") }
         return entry.progress > 0 ? "\(Int((entry.progress * 100).rounded()))%" : nil
     }
 
     /// A label and value; left out when there's no value.
-    @ViewBuilder private func row(_ label: String, _ value: String?) -> some View {
+    @ViewBuilder private func row(_ label: LocalizedStringKey, _ value: String?) -> some View {
         if let value, !value.isEmpty {
             GridRow {
                 Text(label)

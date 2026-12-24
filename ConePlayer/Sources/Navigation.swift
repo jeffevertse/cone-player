@@ -10,6 +10,18 @@ enum LibrarySection: String, CaseIterable, Identifiable {
 
     var id: Self { self }
 
+    /// Shown in the sidebar and headers, in the chosen language.
+    @MainActor var title: String {
+        switch self {
+        case .home: L("Home")
+        case .videos: L("Videos")
+        case .music: L("Music")
+        case .network: L("Network")
+        case .playlists: L("Playlists")
+        case .recent: L("Recent")
+        }
+    }
+
     var systemImage: String {
         switch self {
         case .home: "house"

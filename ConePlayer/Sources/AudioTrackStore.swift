@@ -58,9 +58,9 @@ final class AudioTrackStore {
             return
         }
         let panel = NSOpenPanel()
-        panel.title = "Add Audio Track"
-        panel.message = "Choose audio files to play with “\(item.title)”, such as another language or a commentary."
-        panel.prompt = "Add"
+        panel.title = L("Add Audio Track")
+        panel.message = L("Choose audio files to play with “\(item.title)”, such as another language or a commentary.")
+        panel.prompt = L("Add")
         panel.allowedContentTypes = Self.contentTypes
         panel.allowsMultipleSelection = true
         panel.directoryURL = item.url.isFileURL ? item.url.deletingLastPathComponent() : nil

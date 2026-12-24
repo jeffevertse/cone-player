@@ -15,25 +15,25 @@ enum LibrarySort: String, CaseIterable, Identifiable {
 
     var id: Self { self }
 
-    var title: String {
+    @MainActor var title: String {
         switch self {
-        case .original: "Original Order"
-        case .unwatchedFirst: "Unwatched First"
-        case .watchedFirst: "Watched First"
-        case .newestFirst: "Newest First"
-        case .oldestFirst: "Oldest First"
-        case .titleAscending: "Title A–Z"
-        case .titleDescending: "Title Z–A"
-        case .artistAscending: "Artist A–Z"
-        case .artistDescending: "Artist Z–A"
-        case .albumAscending: "Album A–Z"
-        case .albumDescending: "Album Z–A"
-        case .trackAscending: "Track Number Ascending"
-        case .trackDescending: "Track Number Descending"
-        case .discAscending: "Disc Number Ascending"
-        case .discDescending: "Disc Number Descending"
-        case .locationAscending: "Location Ascending"
-        case .locationDescending: "Location Descending"
+        case .original: L("Original Order")
+        case .unwatchedFirst: L("Unwatched First")
+        case .watchedFirst: L("Watched First")
+        case .newestFirst: L("Newest First")
+        case .oldestFirst: L("Oldest First")
+        case .titleAscending: L("Title A–Z")
+        case .titleDescending: L("Title Z–A")
+        case .artistAscending: L("Artist A–Z")
+        case .artistDescending: L("Artist Z–A")
+        case .albumAscending: L("Album A–Z")
+        case .albumDescending: L("Album Z–A")
+        case .trackAscending: L("Track Number Ascending")
+        case .trackDescending: L("Track Number Descending")
+        case .discAscending: L("Disc Number Ascending")
+        case .discDescending: L("Disc Number Descending")
+        case .locationAscending: L("Location Ascending")
+        case .locationDescending: L("Location Descending")
         }
     }
 

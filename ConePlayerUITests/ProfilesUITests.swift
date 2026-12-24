@@ -8,7 +8,7 @@ final class ProfilesUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-UITesting", "YES", "-ApplePersistenceIgnoreState", "YES"]
+        app.launchArguments = ["-UITesting", "YES", "-AppleLanguages", "(en)", "-ApplePersistenceIgnoreState", "YES"]
         app.launch()
     }
 

@@ -15,34 +15,34 @@ enum ControlItem: String, Codable, CaseIterable, Identifiable, Sendable {
     var isRepeatable: Bool { self == .spacer || self == .divider }
 
     /// The name in the palette; for buttons also their spoken label.
-    var name: String {
+    @MainActor var name: String {
         switch self {
-        case .spacer: "Spacer"
-        case .divider: "Divider"
-        case .previous: "Previous"
-        case .jumpBack: "Jump Back"
-        case .playPause: "Play/Pause"
-        case .jumpForward: "Jump Forward"
-        case .next: "Next"
-        case .stop: "Stop"
-        case .replay: "Replay"
-        case .repeatMode: "Repeat"
-        case .shuffle: "Shuffle"
-        case .volume: "Volume"
-        case .playbackSpeed: "Playback Speed"
-        case .audioTrack: "Audio Track"
-        case .subtitles: "Subtitles"
-        case .record: "Record"
-        case .queue: "Queue"
-        case .fullScreen: "Full Screen"
-        case .title: "Title"
-        case .folderName: "Folder Name"
-        case .favorite: "Favorite"
-        case .properties: "Properties"
-        case .goHome: "Go Home"
-        case .playlists: "Playlists"
-        case .settings: "Settings"
-        case .quit: "Quit"
+        case .spacer: L("Spacer")
+        case .divider: L("Divider")
+        case .previous: L("Previous")
+        case .jumpBack: L("Jump Back")
+        case .playPause: L("Play/Pause")
+        case .jumpForward: L("Jump Forward")
+        case .next: L("Next")
+        case .stop: L("Stop")
+        case .replay: L("Replay")
+        case .repeatMode: L("Repeat")
+        case .shuffle: L("Shuffle")
+        case .volume: L("Volume")
+        case .playbackSpeed: L("Playback Speed")
+        case .audioTrack: L("Audio Track")
+        case .subtitles: L("Subtitles")
+        case .record: L("Record")
+        case .queue: L("Queue")
+        case .fullScreen: L("Full Screen")
+        case .title: L("Title")
+        case .folderName: L("Folder Name")
+        case .favorite: L("Favorite")
+        case .properties: L("Properties")
+        case .goHome: L("Go Home")
+        case .playlists: L("Playlists")
+        case .settings: L("Settings")
+        case .quit: L("Quit")
         }
     }
 
@@ -84,16 +84,23 @@ struct ControlBarLayout: Codable, Equatable, Sendable {
     enum Style: String, Codable, CaseIterable, Sendable {
         case oneRow = "One Row"
         case twoRows = "Two Rows"
+
+        @MainActor var title: String {
+            switch self {
+            case .oneRow: L("One Row")
+            case .twoRows: L("Two Rows")
+            }
+        }
     }
 
     enum Zone: String, Codable, CaseIterable, Sendable {
         case leading, center, trailing
 
-        var name: String {
+        @MainActor var name: String {
             switch self {
-            case .leading: "Left"
-            case .center: "Centre"
-            case .trailing: "Right"
+            case .leading: L("Left")
+            case .center: L("Centre")
+            case .trailing: L("Right")
             }
         }
     }

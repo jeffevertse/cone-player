@@ -17,7 +17,7 @@ final class RepeatShuffleUITests: XCTestCase {
         let layout = #"{"style":"One Row","leading":["repeatMode","shuffle","title"],"center":["previous","playPause","next"],"trailing":["queue"]}"#
         let hex = Data(layout.utf8).map { String(format: "%02x", $0) }.joined()
         app.launchArguments = [
-            "-UITesting", "YES", "-ApplePersistenceIgnoreState", "YES",
+            "-UITesting", "YES", "-AppleLanguages", "(en)", "-ApplePersistenceIgnoreState", "YES",
             "-controlBarLayout", "<\(hex)>", "-controlsAutoHide", "Never",
         ]
         app.launch()

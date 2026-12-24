@@ -1,0 +1,4730 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%.1f dB": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%.1f dB"
+          }
+        }
+      }
+    },
+    "%@ decibels": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ decibel"
+          }
+        }
+      }
+    },
+    "%@ group": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groep %@"
+          }
+        }
+      }
+    },
+    "%@ of %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ of %2$@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ van %2$@"
+          }
+        }
+      }
+    },
+    "%@ shortcut": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toetscombinatie voor %@"
+          }
+        }
+      }
+    },
+    "%@ theme": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thema %@"
+          }
+        }
+      }
+    },
+    "%@ times": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ keer"
+          }
+        }
+      }
+    },
+    "%@ was used for %@, which now has none.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ was used for %2$@, which now has none."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ was in gebruik voor ‘%2$@’, dat er nu geen meer heeft."
+          }
+        }
+      }
+    },
+    "%@×": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@×"
+          }
+        }
+      }
+    },
+    "%lld": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld"
+          }
+        }
+      }
+    },
+    "%lld milliseconds": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld milliseconden"
+          }
+        }
+      }
+    },
+    "%lld ms": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ms"
+          }
+        }
+      }
+    },
+    "%lld of %lld videos matched. Pick another file for any of them.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld of %2$lld videos matched. Pick another file for any of them."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bij %1$lld van de %2$lld video's is een bestand gevonden. Je kunt voor elke video een ander bestand kiezen."
+          }
+        }
+      }
+    },
+    "%lld percent": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld procent"
+          }
+        }
+      }
+    },
+    "0 is black and white; 1 is unchanged.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 is zwart-wit; 1 is ongewijzigd."
+          }
+        }
+      }
+    },
+    "0:00": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0:00"
+          }
+        }
+      }
+    },
+    "1 is unchanged.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 is ongewijzigd."
+          }
+        }
+      }
+    },
+    "Accent color": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accentkleur"
+          }
+        }
+      }
+    },
+    "Action": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actie"
+          }
+        }
+      }
+    },
+    "Add": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg toe"
+          }
+        }
+      }
+    },
+    "Add Audio Track": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg audiospoor toe"
+          }
+        }
+      }
+    },
+    "Add Audio Track…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg audiospoor toe…"
+          }
+        }
+      }
+    },
+    "Add Folder": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg map toe"
+          }
+        }
+      }
+    },
+    "Add Folder…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg map toe…"
+          }
+        }
+      }
+    },
+    "Add Subtitle File…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg ondertitelbestand toe…"
+          }
+        }
+      }
+    },
+    "Add Subtitles": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg ondertitels toe"
+          }
+        }
+      }
+    },
+    "Add Subtitles…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg ondertitels toe…"
+          }
+        }
+      }
+    },
+    "Add files to your Movies folder, drop a file here, or use Add item.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zet bestanden in je map Films, sleep een bestand hierheen of gebruik ‘Voeg onderdeel toe’."
+          }
+        }
+      }
+    },
+    "Add files to your Music folder, drop a file here, or use Add item.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zet bestanden in je map Muziek, sleep een bestand hierheen of gebruik ‘Voeg onderdeel toe’."
+          }
+        }
+      }
+    },
+    "Add item": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg onderdeel toe"
+          }
+        }
+      }
+    },
+    "Add to %@": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg toe aan %@"
+          }
+        }
+      }
+    },
+    "Add to Centre": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg toe aan midden"
+          }
+        }
+      }
+    },
+    "Add to Favorites": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg toe aan favorieten"
+          }
+        }
+      }
+    },
+    "Add to Left": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg toe aan links"
+          }
+        }
+      }
+    },
+    "Add to Playlist": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg toe aan afspeellijst"
+          }
+        }
+      }
+    },
+    "Add to Queue": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg toe aan wachtrij"
+          }
+        }
+      }
+    },
+    "Add to Right": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voeg toe aan rechts"
+          }
+        }
+      }
+    },
+    "Add videos to Movies and music to Music, or open something now.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zet video's in Films en muziek in Muziek, of open nu iets."
+          }
+        }
+      }
+    },
+    "Added": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toegevoegd"
+          }
+        }
+      }
+    },
+    "Adjust colors": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas kleuren aan"
+          }
+        }
+      }
+    },
+    "Album": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Album"
+          }
+        }
+      }
+    },
+    "Album A–Z": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Album A–Z"
+          }
+        }
+      }
+    },
+    "Album Z–A": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Album Z–A"
+          }
+        }
+      }
+    },
+    "All": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles"
+          }
+        }
+      }
+    },
+    "Always": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altijd"
+          }
+        }
+      }
+    },
+    "Always included.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altijd inbegrepen."
+          }
+        }
+      }
+    },
+    "App": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App"
+          }
+        }
+      }
+    },
+    "Appearance": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weergave"
+          }
+        }
+      }
+    },
+    "Applies to everything you play.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geldt voor alles wat je afspeelt."
+          }
+        }
+      }
+    },
+    "Artist": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artiest"
+          }
+        }
+      }
+    },
+    "Artist A–Z": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artiest A–Z"
+          }
+        }
+      }
+    },
+    "Artist Z–A": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artiest Z–A"
+          }
+        }
+      }
+    },
+    "Ask": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vraag"
+          }
+        }
+      }
+    },
+    "Aspect ratio": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beeldverhouding"
+          }
+        }
+      }
+    },
+    "Audio": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio"
+          }
+        }
+      }
+    },
+    "Audio Defaults": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standaardinstellingen audio"
+          }
+        }
+      }
+    },
+    "Audio Track": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audiospoor"
+          }
+        }
+      }
+    },
+    "Audio delay": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audiovertraging"
+          }
+        }
+      }
+    },
+    "Automatic": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch"
+          }
+        }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terug"
+          }
+        }
+      }
+    },
+    "Back %lld Seconds": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld seconden terug"
+          }
+        }
+      }
+    },
+    "Back / Forward in the library": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terug / vooruit in de bibliotheek"
+          }
+        }
+      }
+    },
+    "Back to Cone Player's own shortcuts.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terug naar de toetscombinaties van Cone Player zelf."
+          }
+        }
+      }
+    },
+    "Brightness": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helderheid"
+          }
+        }
+      }
+    },
+    "Browse…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blader…"
+          }
+        }
+      }
+    },
+    "Buttons, progress and highlights. Orange is the original design.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Knoppen, voortgang en markeringen. Oranje is het oorspronkelijke ontwerp."
+          }
+        }
+      }
+    },
+    "Can't read this file": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kan dit bestand niet lezen"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuleer"
+          }
+        }
+      }
+    },
+    "Centre": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Midden"
+          }
+        }
+      }
+    },
+    "Change any shortcut. Single keys like Space or F work whenever you're not typing.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wijzig elke toetscombinatie. Losse toetsen zoals spatie of F werken zolang je niet aan het typen bent."
+          }
+        }
+      }
+    },
+    "Change them in Settings › Controls. The menus show them too.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wijzig ze in Instellingen › Bediening. Je ziet ze ook in de menu's."
+          }
+        }
+      }
+    },
+    "Changes at once. The menu bar follows the next time Cone Player opens.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verandert meteen. De menubalk volgt de volgende keer dat Cone Player opent."
+          }
+        }
+      }
+    },
+    "Check automatically": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controleer automatisch"
+          }
+        }
+      }
+    },
+    "Check for Updates…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoek naar updates…"
+          }
+        }
+      }
+    },
+    "Check for updates automatically": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoek automatisch naar updates"
+          }
+        }
+      }
+    },
+    "Choose": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies"
+          }
+        }
+      }
+    },
+    "Choose File › Open Network Stream… (⌘N) or the + button to play a URL.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies Archief › Open netwerkstream… (⌘N) of de knop + om een URL af te spelen."
+          }
+        }
+      }
+    },
+    "Choose Subtitle Files…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies ondertitelbestanden…"
+          }
+        }
+      }
+    },
+    "Choose Subtitles…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies ondertitels…"
+          }
+        }
+      }
+    },
+    "Choose a folder of subtitles, or the files.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies een map met ondertitels, of de bestanden zelf."
+          }
+        }
+      }
+    },
+    "Choose a folder or files: each video gets the subtitle with its name or episode number.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies een map of bestanden: elke video krijgt de ondertitel met dezelfde naam of hetzelfde afleveringsnummer."
+          }
+        }
+      }
+    },
+    "Choose audio files to play with “%@”, such as another language or a commentary.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies audiobestanden om bij ‘%@’ af te spelen, zoals een andere taal of commentaar."
+          }
+        }
+      }
+    },
+    "Choose one or two rows and which buttons it shows. Also in View › Customize Control Bar.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies één of twee rijen en welke knoppen erin staan. Ook via Weergave › Pas bedieningsbalk aan."
+          }
+        }
+      }
+    },
+    "Choose subtitle files.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies ondertitelbestanden."
+          }
+        }
+      }
+    },
+    "Clear": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wis"
+          }
+        }
+      }
+    },
+    "Clear History": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wis geschiedenis"
+          }
+        }
+      }
+    },
+    "Clear History…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wis geschiedenis…"
+          }
+        }
+      }
+    },
+    "Clear playback history?": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspeelgeschiedenis wissen?"
+          }
+        }
+      }
+    },
+    "Click a shortcut, then press the new keys. Esc cancels, ⌫ removes it.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klik op een toetscombinatie en druk dan op de nieuwe toetsen. Esc annuleert, ⌫ verwijdert hem."
+          }
+        }
+      }
+    },
+    "Close Equalizer": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sluit equalizer"
+          }
+        }
+      }
+    },
+    "Colors": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kleuren"
+          }
+        }
+      }
+    },
+    "Cone Player": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cone Player"
+          }
+        }
+      }
+    },
+    "Cone Player can't open %@.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cone Player kan %@ niet openen."
+          }
+        }
+      }
+    },
+    "Cone Player can't read “%@”. Open it again with File › Open to give it access.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cone Player kan ‘%@’ niet lezen. Open het opnieuw via Archief › Open om toegang te geven."
+          }
+        }
+      }
+    },
+    "Cone Player checks a signed update feed and asks before installing.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cone Player controleert een ondertekende updatefeed en vraagt het voordat er iets wordt geïnstalleerd."
+          }
+        }
+      }
+    },
+    "Cone Player plays almost any video or audio file, network streams and the media shared on your network. It's built on VLC.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cone Player speelt bijna elk video- of audiobestand af, netwerkstreams en de media die op je netwerk worden gedeeld. Het is gebouwd op VLC."
+          }
+        }
+      }
+    },
+    "Cone Player's volume control is your Mac's volume, so the keyboard's volume keys, Control Center and the menu bar all move it.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De volumeregeling van Cone Player is het volume van je Mac, dus de volumetoetsen, het bedieningspaneel en de menubalk regelen het allemaal."
+          }
+        }
+      }
+    },
+    "Continue Watching": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verder kijken"
+          }
+        }
+      }
+    },
+    "Continue where you left off": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ga verder waar je was"
+          }
+        }
+      }
+    },
+    "Continue with the next file in the list.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ga verder met het volgende bestand in de lijst."
+          }
+        }
+      }
+    },
+    "Contrast": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrast"
+          }
+        }
+      }
+    },
+    "Control bar": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bedieningsbalk"
+          }
+        }
+      }
+    },
+    "Controls": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bediening"
+          }
+        }
+      }
+    },
+    "Copy URL": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopieer URL"
+          }
+        }
+      }
+    },
+    "Couldn't Open": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kon niet openen"
+          }
+        }
+      }
+    },
+    "Couldn't create the recordings folder: %@": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kon de map voor opnamen niet aanmaken: %@"
+          }
+        }
+      }
+    },
+    "Create": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maak aan"
+          }
+        }
+      }
+    },
+    "Create playlist": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maak afspeellijst aan"
+          }
+        }
+      }
+    },
+    "Current": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huidig"
+          }
+        }
+      }
+    },
+    "Customize Control Bar": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas bedieningsbalk aan"
+          }
+        }
+      }
+    },
+    "Customize Control Bar…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas bedieningsbalk aan…"
+          }
+        }
+      }
+    },
+    "Customize…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas aan…"
+          }
+        }
+      }
+    },
+    "Dark": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Donker"
+          }
+        }
+      }
+    },
+    "Dark is the original design; System follows macOS.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Donker is het oorspronkelijke ontwerp; Systeem volgt macOS."
+          }
+        }
+      }
+    },
+    "Decoding": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decodering"
+          }
+        }
+      }
+    },
+    "Decrease %@": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlaag %@"
+          }
+        }
+      }
+    },
+    "Default": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standaard"
+          }
+        }
+      }
+    },
+    "Default playback speed": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standaardafspeelsnelheid"
+          }
+        }
+      }
+    },
+    "Deinterlace": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deïnterlace"
+          }
+        }
+      }
+    },
+    "Delete Playlist": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwijder afspeellijst"
+          }
+        }
+      }
+    },
+    "Delete Playlist…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwijder afspeellijst…"
+          }
+        }
+      }
+    },
+    "Delete Profile": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwijder profiel"
+          }
+        }
+      }
+    },
+    "Delete this profile and its settings.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwijder dit profiel en zijn instellingen."
+          }
+        }
+      }
+    },
+    "Delete “%@”?": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’ verwijderen?"
+          }
+        }
+      }
+    },
+    "Delete…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwijder…"
+          }
+        }
+      }
+    },
+    "Disc": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schijf"
+          }
+        }
+      }
+    },
+    "Disc Number Ascending": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schijfnummer oplopend"
+          }
+        }
+      }
+    },
+    "Disc Number Descending": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schijfnummer aflopend"
+          }
+        }
+      }
+    },
+    "Dismiss": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sluit"
+          }
+        }
+      }
+    },
+    "Display": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weergave"
+          }
+        }
+      }
+    },
+    "Divider": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheidingslijn"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gereed"
+          }
+        }
+      }
+    },
+    "Double-click to reset": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dubbelklik om te herstellen"
+          }
+        }
+      }
+    },
+    "Drag items into the bar, around in it, or back down here to remove them. Right-click an item for the same commands.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep onderdelen naar de balk, verplaats ze erin, of sleep ze hierheen terug om ze te verwijderen. Klik met de rechtermuisknop op een onderdeel voor dezelfde opdrachten."
+          }
+        }
+      }
+    },
+    "Drop items here": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zet onderdelen hier neer"
+          }
+        }
+      }
+    },
+    "Each profile keeps its own settings: playback, audio, video, subtitles, effects, interface, control bar and keyboard shortcuts. Recent, resume points and playlists are shared. The other panes change the current profile.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elk profiel heeft zijn eigen instellingen: afspelen, audio, video, ondertitels, effecten, interface, bedieningsbalk en toetscombinaties. Recent, hervatpunten en afspeellijsten worden gedeeld. De andere panelen wijzigen het huidige profiel."
+          }
+        }
+      }
+    },
+    "Edit Keyboard Shortcuts…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wijzig toetscombinaties…"
+          }
+        }
+      }
+    },
+    "Effects": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effecten"
+          }
+        }
+      }
+    },
+    "Empty Folder": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lege map"
+          }
+        }
+      }
+    },
+    "Empty Playlist": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lege afspeellijst"
+          }
+        }
+      }
+    },
+    "Enter Full Screen": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open volledig scherm"
+          }
+        }
+      }
+    },
+    "Enter a full address that starts with http://, https://, rtsp:// or similar.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voer een volledig adres in dat begint met http://, https://, rtsp:// of iets dergelijks."
+          }
+        }
+      }
+    },
+    "Equalizer": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equalizer"
+          }
+        }
+      }
+    },
+    "Equalizer preset": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equalizervoorinstelling"
+          }
+        }
+      }
+    },
+    "Exit Full Screen": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sluit volledig scherm"
+          }
+        }
+      }
+    },
+    "Export Playlist…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporteer afspeellijst…"
+          }
+        }
+      }
+    },
+    "Favorite": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favoriet"
+          }
+        }
+      }
+    },
+    "Favorites": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favorieten"
+          }
+        }
+      }
+    },
+    "Files": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestanden"
+          }
+        }
+      }
+    },
+    "Files you play show up here.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestanden die je afspeelt, verschijnen hier."
+          }
+        }
+      }
+    },
+    "Fill window": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vul venster"
+          }
+        }
+      }
+    },
+    "Find": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoek"
+          }
+        }
+      }
+    },
+    "Finish": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voltooi"
+          }
+        }
+      }
+    },
+    "Fit": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passend maken"
+          }
+        }
+      }
+    },
+    "Fit height": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas in hoogte"
+          }
+        }
+      }
+    },
+    "Fit inside window": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas in venster"
+          }
+        }
+      }
+    },
+    "Fit width": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas in breedte"
+          }
+        }
+      }
+    },
+    "Folder Name": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapnaam"
+          }
+        }
+      }
+    },
+    "Folders": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mappen"
+          }
+        }
+      }
+    },
+    "Follows your Mac's volume": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volgt het volume van je Mac"
+          }
+        }
+      }
+    },
+    "Font size": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lettergrootte"
+          }
+        }
+      }
+    },
+    "For files you stopped part-way through.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voor bestanden die je halverwege hebt gestopt."
+          }
+        }
+      }
+    },
+    "Forward": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vooruit"
+          }
+        }
+      }
+    },
+    "Forward %lld Seconds": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld seconden vooruit"
+          }
+        }
+      }
+    },
+    "Full Screen": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volledig scherm"
+          }
+        }
+      }
+    },
+    "Gamma": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gamma"
+          }
+        }
+      }
+    },
+    "Go Home": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ga naar start"
+          }
+        }
+      }
+    },
+    "Go to Folder": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ga naar map"
+          }
+        }
+      }
+    },
+    "Grid": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raster"
+          }
+        }
+      }
+    },
+    "Grid with thumbnails, or a compact list.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raster met miniaturen, of een compacte lijst."
+          }
+        }
+      }
+    },
+    "Hardware decoding": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hardwaredecodering"
+          }
+        }
+      }
+    },
+    "Hide Controls": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verberg bediening"
+          }
+        }
+      }
+    },
+    "Hide after": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verberg na"
+          }
+        }
+      }
+    },
+    "Hide the controls": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verberg de bediening"
+          }
+        }
+      }
+    },
+    "History": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschiedenis"
+          }
+        }
+      }
+    },
+    "Home": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start"
+          }
+        }
+      }
+    },
+    "How far the jump buttons and ⌘← / ⌘→ move.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoe ver de springknoppen en ⌘← / ⌘→ gaan."
+          }
+        }
+      }
+    },
+    "How long the pointer rests first.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoe lang de aanwijzer eerst stilstaat."
+          }
+        }
+      }
+    },
+    "How much VLC buffers before playing a stream. More is smoother on slow connections, but starts later.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoeveel VLC buffert voordat een stream begint. Meer loopt soepeler op trage verbindingen, maar begint later."
+          }
+        }
+      }
+    },
+    "How much ⌘↑ / ⌘↓ and scrolling over the volume control change your Mac's volume.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoeveel ⌘↑ / ⌘↓ en scrollen boven de volumeregeling het volume van je Mac veranderen."
+          }
+        }
+      }
+    },
+    "How to record": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zo neem je op"
+          }
+        }
+      }
+    },
+    "How video is scaled to the window.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoe video in het venster wordt geschaald."
+          }
+        }
+      }
+    },
+    "Hue": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tint"
+          }
+        }
+      }
+    },
+    "In Full Screen Only": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alleen in volledig scherm"
+          }
+        }
+      }
+    },
+    "In the %@ group": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In de groep %@"
+          }
+        }
+      }
+    },
+    "Included": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inbegrepen"
+          }
+        }
+      }
+    },
+    "Increase %@": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verhoog %@"
+          }
+        }
+      }
+    },
+    "Interface": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interface"
+          }
+        }
+      }
+    },
+    "It starts with the settings of “%@”. Changes you make while it's selected are kept for this profile only.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het begint met de instellingen van ‘%@’. Wat je wijzigt terwijl het geselecteerd is, geldt alleen voor dit profiel."
+          }
+        }
+      }
+    },
+    "Items not in the bar": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onderdelen die niet in de balk staan"
+          }
+        }
+      }
+    },
+    "Its settings are deleted. Recent, resume points and playlists aren't affected.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De instellingen ervan worden verwijderd. Recent, hervatpunten en afspeellijsten blijven ongewijzigd."
+          }
+        }
+      }
+    },
+    "Jump Back": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spring terug"
+          }
+        }
+      }
+    },
+    "Jump Back %llds": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spring %lld s terug"
+          }
+        }
+      }
+    },
+    "Jump Forward": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spring vooruit"
+          }
+        }
+      }
+    },
+    "Jump Forward %llds": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spring %lld s vooruit"
+          }
+        }
+      }
+    },
+    "Jump interval": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spronggrootte"
+          }
+        }
+      }
+    },
+    "Keep streams in Recent": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewaar streams in Recent"
+          }
+        }
+      }
+    },
+    "Keeps what's playing visible in the corner of the library.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Houdt zichtbaar wat er speelt, in de hoek van de bibliotheek."
+          }
+        }
+      }
+    },
+    "Keyboard Shortcuts": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toetscombinaties"
+          }
+        }
+      }
+    },
+    "Kind": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soort"
+          }
+        }
+      }
+    },
+    "Language": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taal"
+          }
+        }
+      }
+    },
+    "Last checked": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laatst gecontroleerd"
+          }
+        }
+      }
+    },
+    "Last played": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laatst afgespeeld"
+          }
+        }
+      }
+    },
+    "Layout": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indeling"
+          }
+        }
+      }
+    },
+    "Learn the basic keyboard shortcuts.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leer de belangrijkste toetscombinaties."
+          }
+        }
+      }
+    },
+    "Left": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Links"
+          }
+        }
+      }
+    },
+    "Length": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duur"
+          }
+        }
+      }
+    },
+    "Library": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bibliotheek"
+          }
+        }
+      }
+    },
+    "Light": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Licht"
+          }
+        }
+      }
+    },
+    "List": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lijst"
+          }
+        }
+      }
+    },
+    "Loading…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laden…"
+          }
+        }
+      }
+    },
+    "Loads one of VLC's presets into the bands.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laadt een van de voorinstellingen van VLC in de banden."
+          }
+        }
+      }
+    },
+    "Local Network": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokaal netwerk"
+          }
+        }
+      }
+    },
+    "Location": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locatie"
+          }
+        }
+      }
+    },
+    "Location Ascending": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locatie oplopend"
+          }
+        }
+      }
+    },
+    "Location Descending": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locatie aflopend"
+          }
+        }
+      }
+    },
+    "Log In": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log in"
+          }
+        }
+      }
+    },
+    "Looking for media servers and shared folders…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoeken naar mediaservers en gedeelde mappen…"
+          }
+        }
+      }
+    },
+    "Looks for a new version once a day.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoekt één keer per dag naar een nieuwe versie."
+          }
+        }
+      }
+    },
+    "Mac volume %lld%% (volume keys, ⌘↑ / ⌘↓, or scroll)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume van de Mac %lld%% (volumetoetsen, ⌘↑ / ⌘↓ of scrollen)"
+          }
+        }
+      }
+    },
+    "Mac volume, mute, play / pause, next, previous": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume van de Mac, geluid uit, afspelen / pauzeren, volgende, vorige"
+          }
+        }
+      }
+    },
+    "Manage Profiles…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beheer profielen…"
+          }
+        }
+      }
+    },
+    "Mark as Unwatched": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markeer als niet bekeken"
+          }
+        }
+      }
+    },
+    "Mark as Watched": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markeer als bekeken"
+          }
+        }
+      }
+    },
+    "Media": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Media"
+          }
+        }
+      }
+    },
+    "Media keys": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mediatoetsen"
+          }
+        }
+      }
+    },
+    "Move Left": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verplaats naar links"
+          }
+        }
+      }
+    },
+    "Move Right": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verplaats naar rechts"
+          }
+        }
+      }
+    },
+    "Move To": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verplaats naar"
+          }
+        }
+      }
+    },
+    "Movies and Music": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Films en Muziek"
+          }
+        }
+      }
+    },
+    "Movies › Cone Player Recordings": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Films › Cone Player Recordings"
+          }
+        }
+      }
+    },
+    "Movies, Shows, Music…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Films, series, muziek…"
+          }
+        }
+      }
+    },
+    "Music": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muziek"
+          }
+        }
+      }
+    },
+    "Mute": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geluid uit"
+          }
+        }
+      }
+    },
+    "Mute (⌥⌘↓)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geluid uit (⌥⌘↓)"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naam"
+          }
+        }
+      }
+    },
+    "Needed for Recent, Continue Watching and resuming where you left off.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nodig voor Recent, Verder kijken en verdergaan waar je was."
+          }
+        }
+      }
+    },
+    "Negate colors": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keer kleuren om"
+          }
+        }
+      }
+    },
+    "Network": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netwerk"
+          }
+        }
+      }
+    },
+    "Network URL": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netwerk-URL"
+          }
+        }
+      }
+    },
+    "Network caching": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netwerkbuffer"
+          }
+        }
+      }
+    },
+    "Network stream": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netwerkstream"
+          }
+        }
+      }
+    },
+    "Never": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nooit"
+          }
+        }
+      }
+    },
+    "New Playlist": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuwe afspeellijst"
+          }
+        }
+      }
+    },
+    "New Playlist…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuwe afspeellijst…"
+          }
+        }
+      }
+    },
+    "New Profile": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuw profiel"
+          }
+        }
+      }
+    },
+    "New Profile…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuw profiel…"
+          }
+        }
+      }
+    },
+    "Newest First": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuwste eerst"
+          }
+        }
+      }
+    },
+    "Next": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volgende"
+          }
+        }
+      }
+    },
+    "No %@": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen %@"
+          }
+        }
+      }
+    },
+    "No Audio Tracks": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen audiosporen"
+          }
+        }
+      }
+    },
+    "No Network Streams": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen netwerkstreams"
+          }
+        }
+      }
+    },
+    "No Recent Items": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen recente onderdelen"
+          }
+        }
+      }
+    },
+    "No Results": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen resultaten"
+          }
+        }
+      }
+    },
+    "No Subtitle Tracks": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen ondertitelsporen"
+          }
+        }
+      }
+    },
+    "No folder added": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen map toegevoegd"
+          }
+        }
+      }
+    },
+    "No subtitle files yet.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog geen ondertitelbestanden."
+          }
+        }
+      }
+    },
+    "None": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geen"
+          }
+        }
+      }
+    },
+    "Normal": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normaal"
+          }
+        }
+      }
+    },
+    "Not in the bar": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niet in de balk"
+          }
+        }
+      }
+    },
+    "Nothing matches “%@”.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niets komt overeen met ‘%@’."
+          }
+        }
+      }
+    },
+    "Nothing matches.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niets komt overeen."
+          }
+        }
+      }
+    },
+    "Nothing playable here.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier valt niets af te spelen."
+          }
+        }
+      }
+    },
+    "OFF": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UIT"
+          }
+        }
+      }
+    },
+    "ON": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AAN"
+          }
+        }
+      }
+    },
+    "Off": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uit"
+          }
+        }
+      }
+    },
+    "Oldest First": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oudste eerst"
+          }
+        }
+      }
+    },
+    "On": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aan"
+          }
+        }
+      }
+    },
+    "One": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eén"
+          }
+        }
+      }
+    },
+    "One Row": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eén rij"
+          }
+        }
+      }
+    },
+    "Open": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open"
+          }
+        }
+      }
+    },
+    "Open %@": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open %@"
+          }
+        }
+      }
+    },
+    "Open Equalizer": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open equalizer"
+          }
+        }
+      }
+    },
+    "Open File…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open bestand…"
+          }
+        }
+      }
+    },
+    "Open Network Stream": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open netwerkstream"
+          }
+        }
+      }
+    },
+    "Open Network Stream…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open netwerkstream…"
+          }
+        }
+      }
+    },
+    "Open folder %@": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open map %@"
+          }
+        }
+      }
+    },
+    "Open folder %@, %lld items": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Open folder %1$@, %2$lld items"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open map %1$@, %2$lld onderdelen"
+          }
+        }
+      }
+    },
+    "Open playlist %@": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open afspeellijst %@"
+          }
+        }
+      }
+    },
+    "Order": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volgorde"
+          }
+        }
+      }
+    },
+    "Original Order": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oorspronkelijke volgorde"
+          }
+        }
+      }
+    },
+    "Other": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overig"
+          }
+        }
+      }
+    },
+    "Override the file's aspect ratio.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Negeer de beeldverhouding van het bestand."
+          }
+        }
+      }
+    },
+    "Password": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wachtwoord"
+          }
+        }
+      }
+    },
+    "Pause": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pauzeer"
+          }
+        }
+      }
+    },
+    "Performance": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prestaties"
+          }
+        }
+      }
+    },
+    "Play": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speel af"
+          }
+        }
+      }
+    },
+    "Play %@": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speel %@ af"
+          }
+        }
+      }
+    },
+    "Play / Pause": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspelen / pauzeren"
+          }
+        }
+      }
+    },
+    "Play All": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speel alles af"
+          }
+        }
+      }
+    },
+    "Play next item when one finishes": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speel het volgende onderdeel af als er een klaar is"
+          }
+        }
+      }
+    },
+    "Play/Pause": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspelen/pauzeren"
+          }
+        }
+      }
+    },
+    "Playback": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspelen"
+          }
+        }
+      }
+    },
+    "Playback Position": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspeelpositie"
+          }
+        }
+      }
+    },
+    "Playback Preferences": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspeelvoorkeuren"
+          }
+        }
+      }
+    },
+    "Playback Speed": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspeelsnelheid"
+          }
+        }
+      }
+    },
+    "Playback failed.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspelen mislukt."
+          }
+        }
+      }
+    },
+    "Playback history": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspeelgeschiedenis"
+          }
+        }
+      }
+    },
+    "Playback stopped unexpectedly. The file may be damaged or the stream unavailable.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het afspelen stopte onverwacht. Het bestand is misschien beschadigd of de stream is niet beschikbaar."
+          }
+        }
+      }
+    },
+    "Played": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afgespeeld"
+          }
+        }
+      }
+    },
+    "Player": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speler"
+          }
+        }
+      }
+    },
+    "Playlist": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspeellijst"
+          }
+        }
+      }
+    },
+    "Playlist Options": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opties voor afspeellijst"
+          }
+        }
+      }
+    },
+    "Playlist Order": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volgorde van afspeellijst"
+          }
+        }
+      }
+    },
+    "Playlist name": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naam van afspeellijst"
+          }
+        }
+      }
+    },
+    "Playlists": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspeellijsten"
+          }
+        }
+      }
+    },
+    "Positions and recently played files, stored only on this Mac.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posities en recent afgespeelde bestanden, alleen op deze Mac bewaard."
+          }
+        }
+      }
+    },
+    "Positive values play the sound later.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Positieve waarden spelen het geluid later af."
+          }
+        }
+      }
+    },
+    "Positive values show subtitles later.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Positieve waarden tonen ondertitels later."
+          }
+        }
+      }
+    },
+    "Preamp": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voorversterking"
+          }
+        }
+      }
+    },
+    "Preferred audio language": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voorkeurstaal voor audio"
+          }
+        }
+      }
+    },
+    "Preferred language": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voorkeurstaal"
+          }
+        }
+      }
+    },
+    "Preferred subtitle language": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voorkeurstaal voor ondertitels"
+          }
+        }
+      }
+    },
+    "Previous": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorige"
+          }
+        }
+      }
+    },
+    "Privacy": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        }
+      }
+    },
+    "Profile": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profiel"
+          }
+        }
+      }
+    },
+    "Profile (%@)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profiel (%@)"
+          }
+        }
+      }
+    },
+    "Profiles": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profielen"
+          }
+        }
+      }
+    },
+    "Properties": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigenschappen"
+          }
+        }
+      }
+    },
+    "Properties…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigenschappen…"
+          }
+        }
+      }
+    },
+    "Queue": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wachtrij"
+          }
+        }
+      }
+    },
+    "Quit": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
+          }
+        }
+      }
+    },
+    "Quit Cone Player": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop Cone Player"
+          }
+        }
+      }
+    },
+    "Recent": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent"
+          }
+        }
+      }
+    },
+    "Recent and Continue Watching will be emptied, and files will start from the beginning. Playlists aren't affected.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent en Verder kijken worden leeggemaakt, en bestanden beginnen weer vanaf het begin. Afspeellijsten blijven ongewijzigd."
+          }
+        }
+      }
+    },
+    "Recently Added": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent toegevoegd"
+          }
+        }
+      }
+    },
+    "Recently Played": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent afgespeeld"
+          }
+        }
+      }
+    },
+    "Record": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neem op"
+          }
+        }
+      }
+    },
+    "Record button or ⌘R while playing": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opnameknop of ⌘R tijdens het afspelen"
+          }
+        }
+      }
+    },
+    "Recording": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opnemen"
+          }
+        }
+      }
+    },
+    "Recordings": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opnamen"
+          }
+        }
+      }
+    },
+    "Recordings appear in the library under Videos › Cone Player Recordings.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opnamen verschijnen in de bibliotheek onder Video's › Cone Player Recordings."
+          }
+        }
+      }
+    },
+    "Relative to VLC's default subtitle size.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten opzichte van de standaardgrootte van ondertitels in VLC."
+          }
+        }
+      }
+    },
+    "Remember in Keychain": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewaar in sleutelhanger"
+          }
+        }
+      }
+    },
+    "Remember network streams you open in Recent and Network.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onthoud netwerkstreams die je opent, in Recent en Netwerk."
+          }
+        }
+      }
+    },
+    "Remember playback history": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onthoud afspeelgeschiedenis"
+          }
+        }
+      }
+    },
+    "Remove": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwijder"
+          }
+        }
+      }
+    },
+    "Remove Added Audio Tracks": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwijder toegevoegde audiosporen"
+          }
+        }
+      }
+    },
+    "Remove from Favorites": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwijder uit favorieten"
+          }
+        }
+      }
+    },
+    "Remove from Playlist": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwijder uit afspeellijst"
+          }
+        }
+      }
+    },
+    "Remove from Recent": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwijder uit Recent"
+          }
+        }
+      }
+    },
+    "Removes comb lines from interlaced video such as TV recordings.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwijdert kamlijnen uit interlaced video, zoals tv-opnamen."
+          }
+        }
+      }
+    },
+    "Rename": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wijzig naam"
+          }
+        }
+      }
+    },
+    "Rename Playlist": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wijzig naam van afspeellijst"
+          }
+        }
+      }
+    },
+    "Rename Profile": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wijzig naam van profiel"
+          }
+        }
+      }
+    },
+    "Rename…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wijzig naam…"
+          }
+        }
+      }
+    },
+    "Repeat": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herhaal"
+          }
+        }
+      }
+    },
+    "Repeat (Off, All, One)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herhaal (uit, alles, één)"
+          }
+        }
+      }
+    },
+    "Repeat: %@": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herhaal: %@"
+          }
+        }
+      }
+    },
+    "Replay": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speel opnieuw af"
+          }
+        }
+      }
+    },
+    "Rescan": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan opnieuw"
+          }
+        }
+      }
+    },
+    "Rescan Library": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan bibliotheek opnieuw"
+          }
+        }
+      }
+    },
+    "Reset": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herstel"
+          }
+        }
+      }
+    },
+    "Reset %@": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herstel %@"
+          }
+        }
+      }
+    },
+    "Reset all shortcuts": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herstel alle toetscombinaties"
+          }
+        }
+      }
+    },
+    "Restore Default": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herstel standaard"
+          }
+        }
+      }
+    },
+    "Return": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return"
+          }
+        }
+      }
+    },
+    "Right": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechts"
+          }
+        }
+      }
+    },
+    "Right-click a file and choose Add to Playlist.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klik met de rechtermuisknop op een bestand en kies ‘Voeg toe aan afspeellijst’."
+          }
+        }
+      }
+    },
+    "Rotates colors, in degrees.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draait de kleuren, in graden."
+          }
+        }
+      }
+    },
+    "Same as System": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same as System"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zelfde als systeem"
+          }
+        }
+      }
+    },
+    "Saturation": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verzadiging"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewaar"
+          }
+        }
+      }
+    },
+    "Save to": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewaar in"
+          }
+        }
+      }
+    },
+    "Saved recording “%@”": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opname ‘%@’ bewaard"
+          }
+        }
+      }
+    },
+    "Scanning…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scannen…"
+          }
+        }
+      }
+    },
+    "Search": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoek"
+          }
+        }
+      }
+    },
+    "Search Keyboard Shortcuts…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoek toetscombinaties…"
+          }
+        }
+      }
+    },
+    "See All": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toon alles"
+          }
+        }
+      }
+    },
+    "Seek bar": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tijdbalk"
+          }
+        }
+      }
+    },
+    "Seeking": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoeken in de tijd"
+          }
+        }
+      }
+    },
+    "Select your preferred theme and color.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies je favoriete thema en kleur."
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instellingen"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instellingen…"
+          }
+        }
+      }
+    },
+    "Shortcut": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toetscombinatie"
+          }
+        }
+      }
+    },
+    "Shortcuts": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toetscombinaties"
+          }
+        }
+      }
+    },
+    "Show": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toon"
+          }
+        }
+      }
+    },
+    "Show Library": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toon bibliotheek"
+          }
+        }
+      }
+    },
+    "Show Player": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toon speler"
+          }
+        }
+      }
+    },
+    "Show as Grid": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toon als raster"
+          }
+        }
+      }
+    },
+    "Show as List": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toon als lijst"
+          }
+        }
+      }
+    },
+    "Show in Finder": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toon in Finder"
+          }
+        }
+      }
+    },
+    "Show miniplayer while browsing": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toon minispeler tijdens bladeren"
+          }
+        }
+      }
+    },
+    "Shows the video as a negative. Changing it while a video plays restarts VLC, so the picture blinks once.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toont de video als negatief. Als je dit wijzigt terwijl er een video speelt, start VLC opnieuw en knippert het beeld één keer."
+          }
+        }
+      }
+    },
+    "Shuffle": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shuffle"
+          }
+        }
+      }
+    },
+    "Shuffle: Off": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shuffle: uit"
+          }
+        }
+      }
+    },
+    "Shuffle: On": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shuffle: aan"
+          }
+        }
+      }
+    },
+    "Size": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grootte"
+          }
+        }
+      }
+    },
+    "Sort": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sorteer"
+          }
+        }
+      }
+    },
+    "Sort By": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sorteer op"
+          }
+        }
+      }
+    },
+    "Spacer": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tussenruimte"
+          }
+        }
+      }
+    },
+    "Speed": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snelheid"
+          }
+        }
+      }
+    },
+    "Start / Stop Recording": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start / stop opname"
+          }
+        }
+      }
+    },
+    "Start Recording": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start opname"
+          }
+        }
+      }
+    },
+    "Start from the Beginning": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Begin bij het begin"
+          }
+        }
+      }
+    },
+    "Start screen": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beginscherm"
+          }
+        }
+      }
+    },
+    "Startup": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bij openen"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Step %1$lld of %2$lld"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stap %1$lld van %2$lld"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
+          }
+        }
+      }
+    },
+    "Stop Recording": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop opname"
+          }
+        }
+      }
+    },
+    "Streaming": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Streamen"
+          }
+        }
+      }
+    },
+    "Streams": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Streams"
+          }
+        }
+      }
+    },
+    "Streams you open with ⌘N show up here.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Streams die je opent met ⌘N, verschijnen hier."
+          }
+        }
+      }
+    },
+    "Subtitle Defaults": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standaardinstellingen ondertitels"
+          }
+        }
+      }
+    },
+    "Subtitle delay": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ondertitelvertraging"
+          }
+        }
+      }
+    },
+    "Subtitle font size": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lettergrootte van ondertitels"
+          }
+        }
+      }
+    },
+    "Subtitle for %@": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ondertitel voor %@"
+          }
+        }
+      }
+    },
+    "Subtitles": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ondertitels"
+          }
+        }
+      }
+    },
+    "Switch To": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schakel over"
+          }
+        }
+      }
+    },
+    "Switch to another profile to delete this one.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schakel over naar een ander profiel om dit te verwijderen."
+          }
+        }
+      }
+    },
+    "Sync": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronisatie"
+          }
+        }
+      }
+    },
+    "System": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Systeem"
+          }
+        }
+      }
+    },
+    "The files themselves aren't deleted.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De bestanden zelf worden niet verwijderd."
+          }
+        }
+      }
+    },
+    "The server didn't respond, or the login was cancelled or refused.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De server reageerde niet, of het inloggen werd geannuleerd of geweigerd."
+          }
+        }
+      }
+    },
+    "Theme": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thema"
+          }
+        }
+      }
+    },
+    "This output's volume can't be changed from the Mac": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het volume van deze uitvoer kan niet vanaf de Mac worden gewijzigd"
+          }
+        }
+      }
+    },
+    "Ticked files load each time this video plays, besides any VLC finds next to it.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aangevinkte bestanden worden geladen telkens als deze video speelt, naast wat VLC ernaast vindt."
+          }
+        }
+      }
+    },
+    "Title": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titel"
+          }
+        }
+      }
+    },
+    "Title A–Z": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titel A–Z"
+          }
+        }
+      }
+    },
+    "Title Z–A": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titel Z–A"
+          }
+        }
+      }
+    },
+    "To %lld videos in %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "To %1$lld videos in %2$@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voor %1$lld video's in %2$@"
+          }
+        }
+      }
+    },
+    "To “%@”": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voor ‘%@’"
+          }
+        }
+      }
+    },
+    "Toggle Full Screen": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volledig scherm aan/uit"
+          }
+        }
+      }
+    },
+    "Track": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Track"
+          }
+        }
+      }
+    },
+    "Track Number Ascending": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracknummer oplopend"
+          }
+        }
+      }
+    },
+    "Track Number Descending": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracknummer aflopend"
+          }
+        }
+      }
+    },
+    "Tracks & Languages": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sporen en talen"
+          }
+        }
+      }
+    },
+    "Try Again": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probeer opnieuw"
+          }
+        }
+      }
+    },
+    "Turned off while testing.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uit tijdens het testen."
+          }
+        }
+      }
+    },
+    "Turns on subtitles in this language when a file has them.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zet ondertitels in deze taal aan als een bestand ze heeft."
+          }
+        }
+      }
+    },
+    "Two Rows": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twee rijen"
+          }
+        }
+      }
+    },
+    "Type shortcut…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Typ toetscombinatie…"
+          }
+        }
+      }
+    },
+    "URL": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "URL"
+          }
+        }
+      }
+    },
+    "Unmute": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geluid aan"
+          }
+        }
+      }
+    },
+    "Unmute (⌥⌘↓)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geluid aan (⌥⌘↓)"
+          }
+        }
+      }
+    },
+    "Untitled Playlist": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naamloze afspeellijst"
+          }
+        }
+      }
+    },
+    "Unwatched First": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niet bekeken eerst"
+          }
+        }
+      }
+    },
+    "Updates": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updates"
+          }
+        }
+      }
+    },
+    "Use the default (%@)": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebruik de standaard (%@)"
+          }
+        }
+      }
+    },
+    "Used when a file has more than one audio track.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebruikt als een bestand meer dan één audiospoor heeft."
+          }
+        }
+      }
+    },
+    "User name": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebruikersnaam"
+          }
+        }
+      }
+    },
+    "Uses the Mac's video decoder (VideoToolbox). Turn off if a file shows glitches; software decoding uses more power. Applies to the next file you open.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebruikt de videodecoder van de Mac (VideoToolbox). Zet dit uit als een bestand haperingen toont; softwaredecodering kost meer stroom. Geldt vanaf het volgende bestand dat je opent."
+          }
+        }
+      }
+    },
+    "VLC copies the stream as it plays, without re-encoding, so a recording starts at the next keyframe (up to a few seconds later in some files).": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "VLC kopieert de stream tijdens het afspelen, zonder opnieuw te coderen. Een opname begint dus bij het volgende sleutelbeeld (in sommige bestanden tot een paar seconden later)."
+          }
+        }
+      }
+    },
+    "VLC's 10-band equalizer.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De equalizer met 10 banden van VLC."
+          }
+        }
+      }
+    },
+    "VLC's image adjust filter.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het beeldaanpassingsfilter van VLC."
+          }
+        }
+      }
+    },
+    "Version": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versie"
+          }
+        }
+      }
+    },
+    "Video": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video"
+          }
+        }
+      }
+    },
+    "Video Defaults": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standaardinstellingen video"
+          }
+        }
+      }
+    },
+    "Videos": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video's"
+          }
+        }
+      }
+    },
+    "Volume": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume"
+          }
+        }
+      }
+    },
+    "Volume Down": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume omlaag"
+          }
+        }
+      }
+    },
+    "Volume Up": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume omhoog"
+          }
+        }
+      }
+    },
+    "Volume step": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volumestap"
+          }
+        }
+      }
+    },
+    "Watched": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bekeken"
+          }
+        }
+      }
+    },
+    "Watched First": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bekeken eerst"
+          }
+        }
+      }
+    },
+    "Welcome to Cone Player": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welkom bij Cone Player"
+          }
+        }
+      }
+    },
+    "What the library shows when Cone Player opens.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat de bibliotheek toont als Cone Player opent."
+          }
+        }
+      }
+    },
+    "When Cone Player last looked for a new version.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wanneer Cone Player voor het laatst naar een nieuwe versie zocht."
+          }
+        }
+      }
+    },
+    "While a video plays and the pointer rests. Move the pointer to bring them back.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terwijl een video speelt en de aanwijzer stilstaat. Beweeg de aanwijzer om ze terug te halen."
+          }
+        }
+      }
+    },
+    "Window": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Venster"
+          }
+        }
+      }
+    },
+    "You can change both in Settings › Interface.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je kunt beide wijzigen in Instellingen › Interface."
+          }
+        }
+      }
+    },
+    "Your library shows Movies and Music. Add another folder to get started with:": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je bibliotheek toont Films en Muziek. Voeg nog een map toe om mee te beginnen:"
+          }
+        }
+      }
+    },
+    "You’ve watched till %@ already.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je hebt al gekeken tot %@."
+          }
+        }
+      }
+    },
+    "^[%lld item](inflect: true)": {
+      "localizations": {
+        "nl": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld onderdeel"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld onderdelen"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "https://, rtsp://, rtmp://, udp://…": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https://, rtsp://, rtmp://, udp://…"
+          }
+        }
+      }
+    },
+    "none": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "geen"
+          }
+        }
+      }
+    },
+    "▶": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "▶"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

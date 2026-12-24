@@ -141,7 +141,7 @@ final class PlayerController {
             elapsed = .zero
             duration = .zero
             resumeOffer = nil
-            errorMessage = "Cone Player can't read “\(item.fileName)”. Open it again with File › Open to give it access."
+            errorMessage = L("Cone Player can't read “\(item.fileName)”. Open it again with File › Open to give it access.")
             return
         }
         if item.isStream && settings.keepsStreamsInRecent && settings.savesHistory { history.touch(item) }
@@ -204,7 +204,7 @@ final class PlayerController {
         let url = item.url, fileName = item.fileName, sendableOptions = options
         vlc.run { [weak self] player in
             guard let media = VLCMedia(url: url) else {
-                Task { @MainActor in self?.errorMessage = "Cone Player can't open \(fileName)." }
+                Task { @MainActor in self?.errorMessage = L("Cone Player can't open \(fileName).") }
                 return
             }
             for (option, trusted) in sendableOptions {
@@ -438,7 +438,7 @@ final class PlayerController {
             do {
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             } catch {
-                errorMessage = "Couldn't create the recordings folder: \(error.localizedDescription)"
+                errorMessage = L("Couldn't create the recordings folder: \(error.localizedDescription)")
                 return
             }
             savedRecording = nil
@@ -643,7 +643,7 @@ final class PlayerController {
             resumeOffer = nil
         }
         if state == .error {
-            errorMessage = "Playback failed."
+            errorMessage = L("Playback failed.")
         } else if (hasStarted || didPlay) && !isPlaying && state != .paused && state != .opening {
             hasStarted = false
             didPlay = false
@@ -660,7 +660,7 @@ final class PlayerController {
                     isAtEnd = true
                 }
             } else {
-                errorMessage = "Playback stopped unexpectedly. The file may be damaged or the stream unavailable."
+                errorMessage = L("Playback stopped unexpectedly. The file may be damaged or the stream unavailable.")
             }
         }
         // If that started the next item, the snapshot's metadata is the previous item's.

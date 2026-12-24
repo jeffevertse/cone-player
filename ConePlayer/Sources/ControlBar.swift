@@ -122,12 +122,13 @@ struct ControlBar: View {
         case .playbackSpeed:
             speedMenu
         case .audioTrack:
-            trackMenu("waveform", label: "Audio Track", tracks: player.audioTracks, allowsOff: false,
-                      addFile: addAudioFile, addFileTitle: "Add Audio Track…") {
+            trackMenu("waveform", id: "Audio Track", label: "Audio Track", tracks: player.audioTracks, allowsOff: false,
+                      emptyTitle: "No Audio Tracks", addFile: addAudioFile, addFileTitle: "Add Audio Track…") {
                 player.selectAudioTrack($0 ?? "")
             }
         case .subtitles:
-            trackMenu("captions.bubble", label: "Subtitles", tracks: player.subtitleTracks, allowsOff: true, addFile: addSubtitleFile) {
+            trackMenu("captions.bubble", id: "Subtitles", label: "Subtitles", tracks: player.subtitleTracks, allowsOff: true,
+                      emptyTitle: "No Subtitle Tracks", addFile: addSubtitleFile, addFileTitle: "Add Subtitle File…") {
                 player.selectSubtitleTrack($0)
             }
         case .record:
@@ -259,11 +260,13 @@ struct ControlBar: View {
 
     private func trackMenu(
         _ systemImage: String,
-        label: String,
+        id: String,
+        label: LocalizedStringKey,
         tracks: [PlayerController.Track],
         allowsOff: Bool,
+        emptyTitle: LocalizedStringKey,
         addFile: (() -> Void)? = nil,
-        addFileTitle: String = "Add Subtitle File…",
+        addFileTitle: LocalizedStringKey,
         select: @escaping (String?) -> Void
     ) -> some View {
         Menu {
@@ -274,7 +277,7 @@ struct ControlBar: View {
                 Toggle(track.name, isOn: .init(get: { track.isSelected }, set: { _ in select(track.id) }))
             }
             if tracks.isEmpty {
-                Text(label == "Subtitles" ? "No Subtitle Tracks" : "No Audio Tracks")
+                Text(emptyTitle)
             }
             if let addFile {
                 Divider()
@@ -292,7 +295,7 @@ struct ControlBar: View {
         .foregroundStyle(Theme.textSecondary)
         .help(label)
         .accessibilityLabel(label)
-        .accessibilityIdentifier("controlbar.\(label)")
+        .accessibilityIdentifier("controlbar.\(id)")
     }
 }
 

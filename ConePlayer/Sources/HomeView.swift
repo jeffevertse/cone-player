@@ -53,7 +53,7 @@ struct HomeView: View {
         }
     }
 
-    private func header(_ title: String, seeAll: LibrarySection?) -> some View {
+    private func header(_ title: LocalizedStringKey, seeAll: LibrarySection?) -> some View {
         HStack {
             Text(title)
                 .font(.inter(16, .medium))
@@ -70,7 +70,7 @@ struct HomeView: View {
         }
     }
 
-    private func row(_ title: String, seeAll: LibrarySection?, items: [MediaItem]) -> some View {
+    private func row(_ title: LocalizedStringKey, seeAll: LibrarySection?, items: [MediaItem]) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             header(title, seeAll: seeAll)
             ScrollView(.horizontal) {
@@ -145,7 +145,7 @@ struct HomeView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func welcomeButton(_ title: String, primary: Bool, action: @escaping () -> Void) -> some View {
+    private func welcomeButton(_ title: LocalizedStringKey, primary: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
                 .font(.inter(14, .semibold))

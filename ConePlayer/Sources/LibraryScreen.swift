@@ -223,8 +223,8 @@ struct LibraryScreen: View {
     /// Names the original order after what it is.
     private func sortTitle(_ sort: LibrarySort) -> String {
         switch (sort, section) {
-        case (.original, .recent): "Recently Played"
-        case (.original, .playlists): "Playlist Order"
+        case (.original, .recent): L("Recently Played")
+        case (.original, .playlists): L("Playlist Order")
         default: sort.title
         }
     }
@@ -287,26 +287,26 @@ struct LibraryScreen: View {
     }
 
     private var emptyTitle: String {
-        if library.isScanning && section.hasFolders { return "Scanning…" }
-        if !query.isEmpty { return "No Results" }
+        if library.isScanning && section.hasFolders { return L("Scanning…") }
+        if !query.isEmpty { return L("No Results") }
         switch section {
-        case .home: return "No Results"
-        case .recent: return "No Recent Items"
-        case .network: return "No Network Streams"
-        case .playlists: return "Empty Playlist"
-        default: return "No \(section.rawValue)"
+        case .home: return L("No Results")
+        case .recent: return L("No Recent Items")
+        case .network: return L("No Network Streams")
+        case .playlists: return L("Empty Playlist")
+        default: return L("No \(section.title)")
         }
     }
 
     private var emptyDescription: String {
-        if !query.isEmpty { return "Nothing matches “\(query)”." }
+        if !query.isEmpty { return L("Nothing matches “\(query)”.") }
         switch section {
-        case .videos: return "Add files to your Movies folder, drop a file here, or use Add item."
-        case .music: return "Add files to your Music folder, drop a file here, or use Add item."
-        case .home: return "Nothing matches."
-        case .recent: return "Files you play show up here."
-        case .network: return "Choose File › Open Network Stream… (⌘N) or the + button to play a URL."
-        case .playlists: return "Right-click a file and choose Add to Playlist."
+        case .videos: return L("Add files to your Movies folder, drop a file here, or use Add item.")
+        case .music: return L("Add files to your Music folder, drop a file here, or use Add item.")
+        case .home: return L("Nothing matches.")
+        case .recent: return L("Files you play show up here.")
+        case .network: return L("Choose File › Open Network Stream… (⌘N) or the + button to play a URL.")
+        case .playlists: return L("Right-click a file and choose Add to Playlist.")
         }
     }
 
@@ -457,7 +457,7 @@ private struct Breadcrumb: View {
         switch navigation.section {
         case .playlists:
             guard let id = UUID(uuidString: component) else { return component }
-            return playlists.playlist(id)?.name ?? "Playlist"
+            return playlists.playlist(id)?.name ?? L("Playlist")
         case .network:
             return browser.names[component] ?? URL(string: component)?.host() ?? component
         default:
@@ -468,7 +468,7 @@ private struct Breadcrumb: View {
     var body: some View {
         let path = navigation.folderPath
         HStack(spacing: 6) {
-            crumb(navigation.section.rawValue, isLast: path.isEmpty) { navigation.showFolder([]) }
+            crumb(navigation.section.title, isLast: path.isEmpty) { navigation.showFolder([]) }
             ForEach(Array(path.enumerated()), id: \.offset) { index, name in
                 Text("▶")
                     .font(.inter(8))

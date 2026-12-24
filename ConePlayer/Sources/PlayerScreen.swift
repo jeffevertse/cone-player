@@ -244,7 +244,7 @@ private struct PlayerContextMenu: View {
         if player.current?.kind == .video {
             Menu("Video") {
                 Picker("Fit", selection: $settings.videoFit) {
-                    ForEach(SettingsStore.VideoFit.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    ForEach(SettingsStore.VideoFit.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.inline)
                 Divider()

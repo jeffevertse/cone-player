@@ -15,7 +15,7 @@ final class MenuItemsUITests: XCTestCase {
         let audio = folder.appending(path: "elsewhere-dub.wav")
         try Self.silentWAV(seconds: 30).write(to: audio)
         app = XCUIApplication()
-        app.launchArguments = ["-UITesting", "YES", "-ApplePersistenceIgnoreState", "YES", "-controlsAutoHide", "Never"]
+        app.launchArguments = ["-UITesting", "YES", "-AppleLanguages", "(en)", "-ApplePersistenceIgnoreState", "YES", "-controlsAutoHide", "Never"]
         app.launchEnvironment["UITestAudioFile"] = audio.path
         app.launch()
     }

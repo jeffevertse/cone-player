@@ -19,7 +19,7 @@ final class CustomizeControlBarUITests: XCTestCase {
             return
         }
         app = XCUIApplication()
-        app.launchArguments = ["-UITesting", "YES", "-ApplePersistenceIgnoreState", "YES"]
+        app.launchArguments = ["-UITesting", "YES", "-AppleLanguages", "(en)", "-ApplePersistenceIgnoreState", "YES"]
         app.launch()
     }
 
@@ -148,7 +148,7 @@ final class CustomizeControlBarUITests: XCTestCase {
 
         // Stays after a relaunch.
         app.terminate()
-        app.launchArguments = ["-UITesting", "YES", "-UITestingKeep", "YES", "-ApplePersistenceIgnoreState", "YES"]
+        app.launchArguments = ["-UITesting", "YES", "-AppleLanguages", "(en)", "-UITestingKeep", "YES", "-ApplePersistenceIgnoreState", "YES"]
         app.launch()
         open([video])
         XCTAssertTrue(bar.waitForExistence(timeout: 10))

@@ -83,7 +83,7 @@ create_github_release() {
   {
     echo "## Download"
     echo
-    echo "**ConePlayer-$version.dmg**: signed with Developer ID and notarized by Apple. Requires a Mac with Apple silicon and macOS 15 or later (Intel Macs can keep using 0.3.4). If you have 0.2.0 or later, choose *Cone Player › Check for Updates…* to update in-app."
+    echo "**ConePlayer-$version.dmg**: signed with Developer ID and notarized by Apple. Requires a Mac with Apple silicon and macOS 26 or later. Macs on macOS 15 can keep using 0.4.2, and Intel Macs 0.3.4. If you have 0.2.0 or later, choose *Cone Player › Check for Updates…* to update in-app."
     echo
     echo "SHA-256: \`$sha\`"
     echo

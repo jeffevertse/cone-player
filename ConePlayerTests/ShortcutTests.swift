@@ -5,6 +5,7 @@ import Testing
 @testable import ConePlayer
 
 /// Editable keyboard shortcuts.
+@MainActor
 struct ShortcutTests {
     private func keyEvent(_ characters: String, code: UInt16, flags: NSEvent.ModifierFlags = []) -> NSEvent? {
         NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0, windowNumber: 0,

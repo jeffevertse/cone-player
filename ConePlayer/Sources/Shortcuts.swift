@@ -28,12 +28,14 @@ struct Shortcut: Codable, Hashable, Sendable {
     /// being typed, so they don't swallow typing in the search field.
     var isMenuShortcut: Bool { command || control }
 
-    var displayString: String {
+    /// As shown in Settings, with Space in the chosen language.
+    @MainActor var displayString: String {
         var text = ""
         if control { text += "⌃" }
         if option { text += "⌥" }
         if shift { text += "⇧" }
         if command { text += "⌘" }
+        if key == "space" { return text + L("Space") }
         return text + (Self.specialKeys[key]?.symbol ?? key.uppercased())
     }
 
@@ -97,6 +99,14 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable, Sendable {
         case playback = "Playback"
         case basic = "Window"
         case files = "Files"
+
+        @MainActor var title: String {
+            switch self {
+            case .playback: L("Playback")
+            case .basic: L("Window")
+            case .files: L("Files")
+            }
+        }
     }
 
     var group: Group {
@@ -107,26 +117,26 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable, Sendable {
         }
     }
 
-    var title: String {
+    @MainActor var title: String {
         switch self {
-        case .playPause: "Play / Pause"
-        case .stop: "Stop"
-        case .next: "Next"
-        case .previous: "Previous"
-        case .jumpForward: "Jump Forward"
-        case .jumpBack: "Jump Back"
-        case .repeatMode: "Repeat (Off, All, One)"
-        case .shuffle: "Shuffle"
-        case .volumeUp: "Volume Up"
-        case .volumeDown: "Volume Down"
-        case .mute: "Mute"
-        case .record: "Start / Stop Recording"
-        case .toggleFullScreen: "Toggle Full Screen"
-        case .showLibrary: "Show Library"
-        case .showPlayer: "Show Player"
-        case .find: "Search"
-        case .openFile: "Open File…"
-        case .openStream: "Open Network Stream…"
+        case .playPause: L("Play / Pause")
+        case .stop: L("Stop")
+        case .next: L("Next")
+        case .previous: L("Previous")
+        case .jumpForward: L("Jump Forward")
+        case .jumpBack: L("Jump Back")
+        case .repeatMode: L("Repeat (Off, All, One)")
+        case .shuffle: L("Shuffle")
+        case .volumeUp: L("Volume Up")
+        case .volumeDown: L("Volume Down")
+        case .mute: L("Mute")
+        case .record: L("Start / Stop Recording")
+        case .toggleFullScreen: L("Toggle Full Screen")
+        case .showLibrary: L("Show Library")
+        case .showPlayer: L("Show Player")
+        case .find: L("Search")
+        case .openFile: L("Open File…")
+        case .openStream: L("Open Network Stream…")
         }
     }
 

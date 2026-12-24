@@ -109,7 +109,7 @@ struct NetworkStreamSheet: View {
 
     private func open() {
         guard let url = Self.streamURL(from: address) else {
-            problem = "Enter a full address that starts with http://, https://, rtsp:// or similar."
+            problem = L("Enter a full address that starts with http://, https://, rtsp:// or similar.")
             return
         }
         let item = MediaItem(streamURL: url)

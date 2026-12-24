@@ -75,6 +75,6 @@ final class PlaylistStore {
 
     private static func cleaned(_ name: String) -> String {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? "Untitled Playlist" : trimmed
+        return trimmed.isEmpty ? L("Untitled Playlist") : trimmed
     }
 }

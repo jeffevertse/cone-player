@@ -2,8 +2,10 @@ name: ConePlayer
 options:
   bundleIdPrefix: com.jeffevertse
   deploymentTarget:
-    macOS: "15.0"
+    macOS: "26.0"
   createIntermediateGroups: true
+  developmentLanguage: en
+  knownRegions: [en, nl, Base]
 packages:
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
@@ -24,6 +26,9 @@ settings:
     ENABLE_HARDENED_RUNTIME: YES
     # Apple silicon only (since 0.4.0); Intel Macs stay on 0.3.4.
     ARCHS: arm64
+    # English and Dutch, in String Catalogs; the language can be switched in Settings › Interface.
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
 targets:
   ConePlayer:
     type: application
@@ -31,6 +36,8 @@ targets:
     sources:
       - ConePlayer/Sources
       - ConePlayer/Resources/Assets.xcassets
+      - ConePlayer/Resources/Localizable.xcstrings
+      - ConePlayer/Resources/InfoPlist.xcstrings
       - path: ConePlayer/Resources/Fonts
         type: folder
         buildPhase: resources

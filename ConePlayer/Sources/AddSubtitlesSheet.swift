@@ -77,11 +77,11 @@ struct AddSubtitlesSheet: View {
 
     private var hint: String {
         if request.isSingleFile {
-            return "Ticked files load each time this video plays, besides any VLC finds next to it."
+            return L("Ticked files load each time this video plays, besides any VLC finds next to it.")
         }
         return found.isEmpty
-            ? "Choose a folder or files: each video gets the subtitle with its name or episode number."
-            : "\(matches.count) of \(request.videos.count) videos matched. Pick another file for any of them."
+            ? L("Choose a folder or files: each video gets the subtitle with its name or episode number.")
+            : L("\(matches.count) of \(request.videos.count) videos matched. Pick another file for any of them.")
     }
 
     // MARK: Lists
@@ -140,8 +140,8 @@ struct AddSubtitlesSheet: View {
         panel.canChooseDirectories = !request.isSingleFile
         panel.allowsMultipleSelection = true
         panel.allowedContentTypes = []
-        panel.prompt = "Choose"
-        panel.message = request.isSingleFile ? "Choose subtitle files." : "Choose a folder of subtitles, or the files."
+        panel.prompt = L("Choose")
+        panel.message = request.isSingleFile ? L("Choose subtitle files.") : L("Choose a folder of subtitles, or the files.")
         panel.directoryURL = request.videos.first.map { $0.url.deletingLastPathComponent() }
         guard panel.runModal() == .OK else { return }
         add(panel.urls.flatMap(Self.subtitleFiles))

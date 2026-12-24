@@ -4,11 +4,11 @@ import Foundation
 enum RepeatMode: String, CaseIterable, Sendable {
     case off, all, one
 
-    var title: String {
+    @MainActor var title: String {
         switch self {
-        case .off: "Off"
-        case .all: "All"
-        case .one: "One"
+        case .off: L("Off")
+        case .all: L("All")
+        case .one: L("One")
         }
     }
 

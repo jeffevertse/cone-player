@@ -36,6 +36,7 @@ Cone Player is an independent project. It is not affiliated with or endorsed by 
 - Profiles (File › Profile, or Settings › Profiles): named sets of all settings, such as Movies or Music, to switch between. A new profile starts as a copy of the current one; Recent, resume points and playlists are shared
 - Repeat (Off, All, One; ⌘L) and Shuffle (⌥⌘S) in the Playback menu, Control Center and as control bar items. Shuffle keeps the current item playing and shuffles the rest; the queue list shows the play order
 - Customize Control Bar (View menu, the bar's right-click menu, or Settings › Interface): one row, or two rows with the seek bar on top, and drag items such as Stop, Replay, Playback Speed, Full Screen, the title or folder name into its left, centre and right groups. Right-click an item for the same commands without dragging
+- English and Dutch: Cone Player follows the Mac's language, or Settings › Interface › Language picks English or Nederlands. The window and Settings switch at once; the menu bar follows the next time the app opens. All text is in String Catalogs (`ConePlayer/Resources/Localizable.xcstrings`, and `InfoPlist.xcstrings` for the Info.plist texts)
 - Light theme and accent colours: Settings › Interface › Theme switches between Dark (the original design), Light (a clean white) and System, and Accent color picks one of the Figma's nine colours (orange is the original)
 - Welcome window on a new install: a folder to start with, theme and colour, and the basic shortcuts; Help › Welcome to Cone Player shows it again
 - Add Subtitles: for one video (its menu, or the player's Subtitles menu) tick subtitle files from anywhere; for a folder or playlist, choose a folder of subtitles and each video gets the one with its name or episode number (S01E02). They load every time the video plays
@@ -58,7 +59,7 @@ Colors, sizes and typography come from the Figma file via its API; the tokens li
 
 ## Building
 
-Requirements: a Mac with Apple silicon and macOS 15+, Xcode 26+, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). Cone Player is Apple silicon only from 0.4.0: VLCKit's Intel code made up more than half the app. Intel Macs can keep using 0.3.4, the last universal version, and the update feed doesn't offer them later versions.
+Requirements: a Mac with Apple silicon and macOS 26+, Xcode 26+, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`). Cone Player is Apple silicon only from 0.4.0: VLCKit's Intel code made up more than half the app. Intel Macs can keep using 0.3.4, the last universal version, and the update feed doesn't offer them later versions. Macs on macOS 15 can keep using 0.4.2.
 
 ```bash
 xcodegen generate
@@ -100,13 +101,13 @@ Notarizing uses a Keychain profile named `ConePlayer`, created once with `xcrun 
 
 ### Tests
 
-Unit tests (Swift Testing) cover the media item model, playback history and resume rules, playlists, settings persistence and equalizer presets, folder navigation, stream address validation, routing opened files to the window, and taking the duration from VLC's length event. Run them with ⌘U in Xcode, or:
+Unit tests (Swift Testing) cover the media item model, playback history and resume rules, playlists, settings persistence and equalizer presets, folder navigation, stream address validation, routing opened files to the window, taking the duration from VLC's length event, and that both languages are in the app and switch at once. Unit tests run in English whatever the Mac's language. Run them with ⌘U in Xcode, or:
 
 ```bash
 xcodebuild test -project ConePlayer.xcodeproj -scheme ConePlayer -destination 'platform=macOS'
 ```
 
-UI tests (XCUITest) launch the app and click through Home, the sidebar sections, creating a playlist, the network stream dialog and the Settings panes. They also open silent audio files in the running app, as Finder does, to check that they play in the one window and are queued, and they check the library header's position in a window and in full screen. They start the app with `-UITesting YES`, which makes it use separate, empty preferences and skip scanning Movies/Music.
+UI tests (XCUITest) launch the app and click through Home, the sidebar sections, creating a playlist, the network stream dialog and the Settings panes. They also open silent audio files in the running app, as Finder does, to check that they play in the one window and are queued, and they check the library header's position in a window and in full screen. One switches the language from Dutch to English and back in Settings. They start the app with `-UITesting YES`, which makes it use separate, empty preferences and skip scanning Movies/Music, and with `-AppleLanguages (en)`, so they run in English on a Mac set to another language.
 
 Both kinds of tests use their own preferences, so running them doesn't touch your history, playlists or settings.
 

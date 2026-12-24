@@ -10,12 +10,30 @@ final class SettingsStore {
         case ask = "Ask"
         case always = "Always"
         case never = "Never"
+
+        /// Shown in Settings, in the chosen language.
+        @MainActor var title: String {
+            switch self {
+            case .ask: L("Ask")
+            case .always: L("Always")
+            case .never: L("Never")
+            }
+        }
     }
 
     enum Deinterlace: String, CaseIterable {
         case automatic = "Automatic"
         case on = "On"
         case off = "Off"
+
+        /// Shown in Settings, in the chosen language.
+        @MainActor var title: String {
+            switch self {
+            case .automatic: L("Automatic")
+            case .on: L("On")
+            case .off: L("Off")
+            }
+        }
     }
 
     enum VideoFit: String, CaseIterable {
@@ -23,23 +41,59 @@ final class SettingsStore {
         case fill = "Fill window"
         case width = "Fit width"
         case height = "Fit height"
+
+        /// Shown in Settings, in the chosen language.
+        @MainActor var title: String {
+            switch self {
+            case .fit: L("Fit inside window")
+            case .fill: L("Fill window")
+            case .width: L("Fit width")
+            case .height: L("Fit height")
+            }
+        }
     }
 
     enum Appearance: String, CaseIterable {
         case system = "System"
         case dark = "Dark"
         case light = "Light"
+
+        /// Shown in Settings, in the chosen language.
+        @MainActor var title: String {
+            switch self {
+            case .system: L("System")
+            case .dark: L("Dark")
+            case .light: L("Light")
+            }
+        }
     }
 
     enum ControlsAutoHide: String, CaseIterable {
         case always = "Always"
         case fullScreenOnly = "In Full Screen Only"
         case never = "Never"
+
+        /// Shown in Settings, in the chosen language.
+        @MainActor var title: String {
+            switch self {
+            case .always: L("Always")
+            case .fullScreenOnly: L("In Full Screen Only")
+            case .never: L("Never")
+            }
+        }
     }
 
     enum LibraryLayout: String, CaseIterable {
         case grid = "Grid"
         case list = "List"
+
+        /// Shown in Settings, in the chosen language.
+        @MainActor var title: String {
+            switch self {
+            case .grid: L("Grid")
+            case .list: L("List")
+            }
+        }
     }
 
     static let aspectRatios = ["", "16:9", "4:3", "16:10", "1:1", "5:4", "2.21:1", "2.35:1", "2.39:1"]
@@ -263,7 +317,7 @@ final class SettingsStore {
     private(set) var activeProfileID = ""
 
     var activeProfile: Profile {
-        profiles.first { $0.id == activeProfileID } ?? Profile(id: activeProfileID, name: "Default")
+        profiles.first { $0.id == activeProfileID } ?? Profile(id: activeProfileID, name: L("Default"))
     }
 
     /// Every key a profile holds: all settings but `hasSeenOnboarding`, which is the Mac's.
@@ -294,7 +348,7 @@ final class SettingsStore {
             activeProfileID = first.id
         } else {
             // First run with profiles: the settings so far become "Default".
-            let profile = Profile(id: UUID().uuidString, name: "Default")
+            let profile = Profile(id: UUID().uuidString, name: L("Default"))
             profiles = [profile]
             activeProfileID = profile.id
         }

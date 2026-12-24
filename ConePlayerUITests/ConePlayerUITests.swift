@@ -8,7 +8,7 @@ final class ConePlayerUITests: XCTestCase {
     override func setUp() {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-UITesting", "YES", "-ApplePersistenceIgnoreState", "YES"]
+        app.launchArguments = ["-UITesting", "YES", "-AppleLanguages", "(en)", "-ApplePersistenceIgnoreState", "YES"]
         app.launch()
     }
 

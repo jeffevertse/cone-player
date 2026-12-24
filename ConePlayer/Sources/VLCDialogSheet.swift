@@ -16,16 +16,16 @@ struct VLCDialogSheet: View {
             switch dialog {
             case let .login(title, message, defaultUsername, canRemember, _):
                 header(title, message, icon: "lock")
-                field("User name", text: $username, secure: false)
+                field(L("User name"), text: $username, secure: false)
                     .focused($focus, equals: .username)
-                field("Password", text: $password, secure: true)
+                field(L("Password"), text: $password, secure: true)
                     .focused($focus, equals: .password)
                 if canRemember {
                     Toggle("Remember in Keychain", isOn: $remember)
                         .toggleStyle(.checkbox)
                         .foregroundStyle(Theme.textSecondary)
                 }
-                buttons(primary: "Log In", primaryAction: logIn, cancel: "Cancel")
+                buttons(primary: L("Log In"), primaryAction: logIn, cancel: L("Cancel"))
                     .onAppear {
                         username = defaultUsername
                         focus = defaultUsername.isEmpty ? .username : .password

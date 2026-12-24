@@ -82,7 +82,7 @@ struct OnboardingView: View {
                     .font(.inter(13))
                     .foregroundStyle(Theme.textSecondary)
                 HStack {
-                    Text(library.customFolders.last.map { ($0.path as NSString).abbreviatingWithTildeInPath } ?? "No folder added")
+                    Text(library.customFolders.last.map { ($0.path as NSString).abbreviatingWithTildeInPath } ?? L("No folder added"))
                         .font(.inter(13))
                         .foregroundStyle(Theme.textPrimary)
                         .lineLimit(1)
@@ -156,7 +156,7 @@ struct OnboardingView: View {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
-        panel.prompt = "Add Folder"
+        panel.prompt = L("Add Folder")
         if panel.runModal() == .OK, let url = panel.url {
             library.addFolder(url)
         }
@@ -185,13 +185,13 @@ private struct ThemeTile: View {
                 .frame(width: 96, height: 72)
                 .clipShape(.rect(cornerRadius: 10))
                 .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(isSelected ? Theme.accent : Theme.separator, lineWidth: isSelected ? 3 : 1))
-                Text(appearance.rawValue)
+                Text(appearance.title)
                     .font(.inter(13))
                     .foregroundStyle(isSelected ? Theme.textBright : Theme.textSecondary)
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(appearance.rawValue) theme")
+        .accessibilityLabel("\(appearance.title) theme")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("onboarding.theme.\(appearance.rawValue)")
     }

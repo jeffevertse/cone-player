@@ -18,7 +18,7 @@ final class SubtitlesUITests: XCTestCase {
         try "1\n00:00:00,000 --> 00:00:30,000\nHello from the test\n\n"
             .write(to: subtitleFolder.appending(path: "Captions.srt"), atomically: true, encoding: .utf8)
         app = XCUIApplication()
-        app.launchArguments = ["-UITesting", "YES", "-ApplePersistenceIgnoreState", "YES"]
+        app.launchArguments = ["-UITesting", "YES", "-AppleLanguages", "(en)", "-ApplePersistenceIgnoreState", "YES"]
         app.launchEnvironment["UITestSubtitleFolder"] = subtitleFolder.path
         app.launch()
     }

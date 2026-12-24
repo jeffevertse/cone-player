@@ -12,7 +12,7 @@ struct PlaylistList: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 Button { isCreating = true } label: {
-                    row(icon: "plus", title: "Create playlist", color: Theme.textMuted)
+                    row(icon: "plus", title: L("Create playlist"), color: Theme.textMuted)
                 }
                 .accessibilityIdentifier("playlists.create")
                 .buttonStyle(.plain)
@@ -159,8 +159,8 @@ struct PlaylistActions<Label: View>: View {
 
 /// Name field dialog for creating or renaming a playlist.
 struct PlaylistNameSheet: View {
-    let title: String
-    let confirmTitle: String
+    let title: LocalizedStringKey
+    let confirmTitle: LocalizedStringKey
     var initialName = ""
     let onConfirm: (String) -> Void
 

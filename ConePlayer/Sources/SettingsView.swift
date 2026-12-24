@@ -28,21 +28,48 @@ struct SettingsView: View {
             }
         }
 
-        var title: String {
+        @MainActor var title: String {
             switch self {
-            case .profiles: "Profiles"
-            case .interface: "Interface"
-            case .privacy: "Privacy"
-            case .controls: "Keyboard Shortcuts"
-            case .updates: "Updates"
-            case .library: "Library"
-            case .performance: "Performance"
-            case .recording: "Recording"
-            case .playback: "Playback Preferences"
-            case .video: "Video Defaults"
-            case .audio: "Audio Defaults"
-            case .subtitles: "Subtitle Defaults"
-            case .network: "Network"
+            case .profiles: L("Profiles")
+            case .interface: L("Interface")
+            case .privacy: L("Privacy")
+            case .controls: L("Keyboard Shortcuts")
+            case .updates: L("Updates")
+            case .library: L("Library")
+            case .performance: L("Performance")
+            case .recording: L("Recording")
+            case .playback: L("Playback Preferences")
+            case .video: L("Video Defaults")
+            case .audio: L("Audio Defaults")
+            case .subtitles: L("Subtitle Defaults")
+            case .network: L("Network")
+            }
+        }
+
+        /// The sidebar's shorter name.
+        @MainActor var name: String {
+            switch self {
+            case .profiles: L("Profiles")
+            case .interface: L("Interface")
+            case .privacy: L("Privacy")
+            case .controls: L("Controls")
+            case .updates: L("Updates")
+            case .playback: L("Playback")
+            case .video: L("Video")
+            case .audio: L("Audio")
+            case .subtitles: L("Subtitles")
+            case .library: L("Library")
+            case .network: L("Network")
+            case .performance: L("Performance")
+            case .recording: L("Recording")
+            }
+        }
+
+        @MainActor var groupTitle: String {
+            switch group {
+            case "App": L("App")
+            case "Media": L("Media")
+            default: L("System")
             }
         }
 
@@ -128,7 +155,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(Pane.allCases) { item in
                 if item == Pane.allCases.first(where: { $0.group == item.group }) {
-                    Text(item.group)
+                    Text(item.groupTitle)
                         .foregroundStyle(Theme.textMuted)
                         .padding(.horizontal, 10)
                         .frame(height: 33, alignment: .center)
@@ -140,7 +167,7 @@ struct SettingsView: View {
                             .font(.system(size: 16))
                             .foregroundStyle(isSelected ? Theme.accentText : Theme.textSecondary)
                             .frame(width: 32, height: 32)
-                        Text(item.rawValue)
+                        Text(item.name)
                             .foregroundStyle(isSelected ? Theme.selectedText : Theme.textSecondary)
                         Spacer(minLength: 0)
                     }
@@ -257,7 +284,7 @@ private struct PlaybackPane: View {
             SettingsRow("Continue where you left off", info: "For files you stopped part-way through.") {
                 Dropdown(
                     selection: $settings.resumeMode,
-                    options: SettingsStore.ResumeMode.allCases.map { ($0, $0.rawValue) },
+                    options: SettingsStore.ResumeMode.allCases.map { ($0, $0.title) },
                     label: "Continue where you left off"
                 )
             }
@@ -265,7 +292,7 @@ private struct PlaybackPane: View {
                 NotchedSlider(
                     value: $settings.playbackRate,
                     stops: [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2],
-                    label: { $0.formatted() },
+                    label: { $0.formatted(.number.locale(Loc.shared.locale)) },
                     accessibilityLabel: "Default playback speed"
                 )
             }
@@ -325,7 +352,7 @@ private struct AudioPane: View {
                         get: { settings.equalizerPreset ?? -1 },
                         set: { if $0 >= 0 { settings.applyEqualizerPreset($0) } else { settings.resetEqualizer() } }
                     ),
-                    options: [(-1, "None")] + Equalizer.presetNames.enumerated().map { ($0.offset, $0.element) },
+                    options: [(-1, L("None"))] + Equalizer.presetNames.enumerated().map { ($0.offset, $0.element) },
                     label: "Equalizer preset"
                 )
             }
@@ -339,11 +366,9 @@ private struct AudioPane: View {
 
 private struct VideoEffectsSection: View {
     @Binding var effects: VideoEffects
-    private let note = "Changing it while a video plays restarts VLC, so the picture blinks once."
-
     var body: some View {
         SettingsSection("Effects") {
-            SettingsRow("Negate colors", info: "Shows the video as a negative. \(note)") {
+            SettingsRow("Negate colors", info: "Shows the video as a negative. Changing it while a video plays restarts VLC, so the picture blinks once.") {
                 OnOffToggle(isOn: $effects.negatesColors, label: "Negate colors")
             }
         }
@@ -365,7 +390,7 @@ private struct SubtitlesPane: View {
                 NotchedSlider(
                     value: $settings.subtitleScale,
                     stops: [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2],
-                    label: { $0.formatted(.percent) },
+                    label: { $0.formatted(.percent.locale(Loc.shared.locale)) },
                     accessibilityLabel: "Subtitle font size"
                 )
             }
@@ -384,9 +409,19 @@ private struct InterfacePane: View {
 
     var body: some View {
         @Bindable var settings = settings
+        SettingsSection("Language") {
+            SettingsRow("Language", info: "Changes at once. The menu bar follows the next time Cone Player opens.") {
+                Dropdown(
+                    selection: Binding(get: { Loc.shared.language }, set: { Loc.shared.set($0) }),
+                    options: AppLanguage.allCases.map { ($0, $0.name) },
+                    label: "Language"
+                )
+                .accessibilityIdentifier("settings.language")
+            }
+        }
         SettingsSection("Appearance") {
             SettingsRow("Theme", info: "Dark is the original design; System follows macOS.") {
-                SegmentedValues(selection: $settings.appearance, options: SettingsStore.Appearance.allCases) { $0.rawValue }
+                SegmentedValues(selection: $settings.appearance, options: SettingsStore.Appearance.allCases) { $0.title }
             }
             SettingsRow("Accent color", info: "Buttons, progress and highlights. Orange is the original design.") {
                 AccentSwatches(selection: $settings.accentColor)
@@ -396,12 +431,12 @@ private struct InterfacePane: View {
             SettingsRow("Start screen", info: "What the library shows when Cone Player opens.") {
                 Dropdown(
                     selection: $settings.startScreen,
-                    options: LibrarySection.allCases.map { ($0, $0.rawValue) },
+                    options: LibrarySection.allCases.map { ($0, $0.title) },
                     label: "Start screen"
                 )
             }
             SettingsRow("Layout", info: "Grid with thumbnails, or a compact list.") {
-                SegmentedValues(selection: $settings.libraryLayout, options: SettingsStore.LibraryLayout.allCases) { $0.rawValue }
+                SegmentedValues(selection: $settings.libraryLayout, options: SettingsStore.LibraryLayout.allCases) { $0.title }
             }
         }
         SettingsSection("Player") {
@@ -411,7 +446,7 @@ private struct InterfacePane: View {
             SettingsRow("Hide the controls", info: "While a video plays and the pointer rests. Move the pointer to bring them back.") {
                 Dropdown(
                     selection: $settings.controlsAutoHide,
-                    options: SettingsStore.ControlsAutoHide.allCases.map { ($0, $0.rawValue) },
+                    options: SettingsStore.ControlsAutoHide.allCases.map { ($0, $0.title) },
                     label: "Hide the controls"
                 )
             }
@@ -447,7 +482,7 @@ private struct UpdatesPane: View {
                 }
                 SettingsRow("Last checked", info: "When Cone Player last looked for a new version.") {
                     HStack(spacing: 14) {
-                        Text(updates.lastUpdateCheckDate.map { $0.formatted(.relative(presentation: .named)) } ?? "Never")
+                        Text(updates.lastUpdateCheckDate.map { $0.formatted(.relative(presentation: .named).locale(Loc.shared.locale)) } ?? L("Never"))
                             .foregroundStyle(Theme.textMuted)
                         Button("Check for Updates…") { updates.checkForUpdates() }
                             .buttonStyle(.plain)
@@ -477,19 +512,19 @@ private struct VideoPane: View {
             SettingsRow("Fit", info: "How video is scaled to the window.") {
                 Dropdown(
                     selection: $settings.videoFit,
-                    options: SettingsStore.VideoFit.allCases.map { ($0, $0.rawValue) },
+                    options: SettingsStore.VideoFit.allCases.map { ($0, $0.title) },
                     label: "Fit"
                 )
             }
             SettingsRow("Aspect ratio", info: "Override the file's aspect ratio.") {
                 Dropdown(
                     selection: $settings.aspectRatio,
-                    options: SettingsStore.aspectRatios.map { ($0, $0.isEmpty ? "Default" : $0) },
+                    options: SettingsStore.aspectRatios.map { ($0, $0.isEmpty ? L("Default") : $0) },
                     label: "Aspect ratio"
                 )
             }
             SettingsRow("Deinterlace", info: "Removes comb lines from interlaced video such as TV recordings.") {
-                SegmentedValues(selection: $settings.deinterlace, options: SettingsStore.Deinterlace.allCases) { $0.rawValue }
+                SegmentedValues(selection: $settings.deinterlace, options: SettingsStore.Deinterlace.allCases) { $0.title }
             }
         }
         SettingsSection("Colors") {
@@ -536,7 +571,7 @@ private struct NetworkPane: View {
                 NotchedSlider(
                     value: $settings.networkCaching,
                     stops: [300, 1000, 3000, 5000, 10000],
-                    label: { ($0 / 1000).formatted() + "s" },
+                    label: { ($0 / 1000).formatted(.number.locale(Loc.shared.locale)) + " s" },
                     accessibilityLabel: "Network caching"
                 )
             }
@@ -560,7 +595,7 @@ private struct LibraryPane: View {
                     .foregroundStyle(Theme.textMuted)
             }
             ForEach(library.customFolders, id: \.path) { folder in
-                SettingsRow(MediaLibrary.name(of: folder), info: folder.path) {
+                SettingsRow(verbatim: MediaLibrary.name(of: folder), info: folder.path) {
                     Button("Remove") { library.removeFolder(folder) }
                         .buttonStyle(.plain)
                         .foregroundStyle(Theme.accentText)
@@ -662,12 +697,14 @@ private struct ControlsPane: View {
     @State private var isEditing = false
 
     /// Shortcuts that can't be changed.
-    private let fixed: [(String, String)] = [
-        ("Back / Forward in the library", "⌘[  ⌘]"),
-        ("Settings", "⌘,"),
-        ("Continue where you left off", "Return"),
-        ("Mac volume, mute, play / pause, next, previous", "Media keys"),
-    ]
+    private var fixed: [(String, String)] {
+        [
+            (L("Back / Forward in the library"), "⌘[  ⌘]"),
+            (L("Settings"), "⌘,"),
+            (L("Continue where you left off"), L("Return")),
+            (L("Mac volume, mute, play / pause, next, previous"), L("Media keys")),
+        ]
+    }
 
     var body: some View {
         SettingsSection("Keyboard Shortcuts") {
@@ -682,9 +719,9 @@ private struct ControlsPane: View {
             }
         }
         ForEach(ShortcutAction.Group.allCases, id: \.self) { group in
-            SettingsSection(group.rawValue) {
+            SettingsSection(verbatim: group.title) {
                 ForEach(ShortcutAction.allCases.filter { $0.group == group }) { action in
-                    keyRow(action.title, settings.shortcuts.shortcut(for: action)?.displayString ?? "None")
+                    keyRow(action.title, settings.shortcuts.shortcut(for: action)?.displayString ?? L("None"))
                         .accessibilityIdentifier("shortcut.\(action.rawValue)")
                 }
             }
@@ -769,7 +806,7 @@ private struct ShortcutsEditor: View {
                     ForEach(ShortcutAction.Group.allCases, id: \.self) { group in
                         let actions = ShortcutAction.allCases.filter { $0.group == group && matches($0) }
                         if !actions.isEmpty {
-                            Text(group.rawValue)
+                            Text(group.title)
                                 .font(.inter(13, .medium))
                                 .foregroundStyle(Theme.textSecondary)
                                 .padding(.top, 10)
@@ -779,7 +816,7 @@ private struct ShortcutsEditor: View {
                 }
             }
             .frame(height: 380)
-            Text(note ?? "Click a shortcut, then press the new keys. Esc cancels, ⌫ removes it.")
+            Text(note ?? L("Click a shortcut, then press the new keys. Esc cancels, ⌫ removes it."))
                 .font(.inter(12))
                 .foregroundStyle(note == nil ? Theme.textMuted : Theme.accentText)
                 .accessibilityIdentifier("shortcuts.note")
@@ -811,13 +848,13 @@ private struct ShortcutsEditor: View {
             HStack(spacing: 6) {
                 Button { startRecording(action) } label: {
                     KeyCap(
-                        text: recording == action ? "Type shortcut…" : draft.shortcut(for: action)?.displayString ?? "None",
+                        text: recording == action ? L("Type shortcut…") : draft.shortcut(for: action)?.displayString ?? L("None"),
                         isActive: recording == action
                     )
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("\(action.title) shortcut")
-                .accessibilityValue(draft.shortcut(for: action)?.displayString ?? "None")
+                .accessibilityValue(draft.shortcut(for: action)?.displayString ?? L("None"))
                 .accessibilityIdentifier("shortcut.edit.\(action.rawValue)")
                 Button {
                     draft.reset(action)
@@ -827,7 +864,7 @@ private struct ShortcutsEditor: View {
                         .frame(width: 24, height: 28)
                 }
                 .buttonStyle(.plain)
-                .help("Use the default (\(action.defaultShortcut?.displayString ?? "none"))")
+                .help("Use the default (\(action.defaultShortcut?.displayString ?? L("none")))")
                 .accessibilityLabel("Reset \(action.title)")
                 .opacity(draft.shortcut(for: action) == action.defaultShortcut ? 0 : 1)
                 .disabled(draft.shortcut(for: action) == action.defaultShortcut)
@@ -858,7 +895,7 @@ private struct ShortcutsEditor: View {
             stopRecording()
         } else if let shortcut = Shortcut(event: event) {
             if let displaced = draft.set(shortcut, for: action) {
-                note = "\(shortcut.displayString) was used for \(displaced.title), which now has none."
+                note = L("\(shortcut.displayString) was used for \(displaced.title), which now has none.")
             }
             stopRecording()
         }
@@ -875,17 +912,22 @@ private struct ShortcutsEditor: View {
 // MARK: - Layout
 
 private struct SettingsSection<Content: View>: View {
-    let title: String
+    let title: Text
     @ViewBuilder let content: Content
 
-    init(_ title: String, @ViewBuilder content: () -> Content) {
-        self.title = title
+    init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
+        self.title = Text(title)
+        self.content = content()
+    }
+
+    init(verbatim title: String, @ViewBuilder content: () -> Content) {
+        self.title = Text(verbatim: title)
         self.content = content()
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(title)
+            title
                 .font(.inter(16, .medium))
                 .foregroundStyle(Theme.textBright)
                 .padding(.top, 10)
@@ -898,20 +940,26 @@ private struct SettingsSection<Content: View>: View {
 
 /// Label with an ⓘ hint on the left, a 320pt control on the right.
 private struct SettingsRow<Control: View>: View {
-    let title: String
-    let info: String
+    let title: Text
+    let info: Text
     @ViewBuilder let control: Control
 
-    init(_ title: String, info: String, @ViewBuilder control: () -> Control) {
-        self.title = title
-        self.info = info
+    init(_ title: LocalizedStringKey, info: LocalizedStringKey, @ViewBuilder control: () -> Control) {
+        self.title = Text(title)
+        self.info = Text(info)
+        self.control = control()
+    }
+
+    init(verbatim title: String, info: String, @ViewBuilder control: () -> Control) {
+        self.title = Text(verbatim: title)
+        self.info = Text(verbatim: info)
         self.control = control()
     }
 
     var body: some View {
         HStack(spacing: 10) {
             HStack(spacing: 10) {
-                Text(title)
+                title
                 Image(systemName: "info.circle")
                     .font(.system(size: 13))
                     .foregroundStyle(Theme.separator)
@@ -934,7 +982,7 @@ private struct SettingsRow<Control: View>: View {
 /// The Figma's ON/OFF block toggle (68×32).
 private struct OnOffToggle: View {
     @Binding var isOn: Bool
-    let label: String
+    let label: LocalizedStringKey
 
     var body: some View {
         Button { isOn.toggle() } label: {
@@ -969,7 +1017,7 @@ private struct OnOffToggle: View {
 private struct Dropdown<Value: Hashable>: View {
     @Binding var selection: Value
     let options: [(Value, String)]
-    let label: String
+    let label: LocalizedStringKey
     @State private var isOpen = false
 
     var body: some View {
@@ -1023,14 +1071,14 @@ private struct Dropdown<Value: Hashable>: View {
 
 private struct LanguageDropdown: View {
     @Binding var code: String
-    let label: String
+    let label: LocalizedStringKey
 
     private static let codes = ["en", "nl", "de", "fr", "es", "it", "pt", "sv", "da", "no", "fi", "pl", "tr", "ru", "ar", "hi", "ja", "ko", "zh"]
 
     var body: some View {
         Dropdown(
             selection: $code,
-            options: [("", "Automatic")] + Self.codes.map { ($0, Locale.current.localizedString(forLanguageCode: $0) ?? $0) },
+            options: [("", L("Automatic"))] + Self.codes.map { ($0, Loc.shared.locale.localizedString(forLanguageCode: $0) ?? $0) },
             label: label
         )
     }
@@ -1041,7 +1089,7 @@ private struct NotchedSlider: View {
     @Binding var value: Double
     let stops: [Double]
     let label: (Double) -> String
-    let accessibilityLabel: String
+    let accessibilityLabel: LocalizedStringKey
 
     private var index: Int {
         stops.enumerated().min { abs($0.element - value) < abs($1.element - value) }?.offset ?? 0
@@ -1106,7 +1154,7 @@ private struct ValueSlider: View {
     @Binding var value: Double
     let range: ClosedRange<Double>
     var step: Double = 0.05
-    let label: String
+    let label: LocalizedStringKey
 
     private var fraction: Double { (value - range.lowerBound) / (range.upperBound - range.lowerBound) }
 
@@ -1186,7 +1234,7 @@ private struct StepperField: View {
     let step: Double
     let range: ClosedRange<Double>
     let format: (Double) -> String
-    let label: String
+    let label: LocalizedStringKey
     var cornerRadius: CGFloat = 6
     /// Called whenever the value is changed here (e.g. to select the row it sits in).
     var onEdit: () -> Void = {}
@@ -1197,7 +1245,7 @@ private struct StepperField: View {
                 Image(systemName: "minus").frame(width: 34, height: 32).contentShape(.rect)
             }
             .disabled(value <= range.lowerBound)
-            .accessibilityLabel("Decrease \(label)")
+            .accessibilityLabel(Text("Decrease \(Text(label))"))
             Text(format(value))
                 .monospacedDigit()
                 .foregroundStyle(Theme.textSecondary)
@@ -1206,7 +1254,7 @@ private struct StepperField: View {
                 Image(systemName: "plus").frame(width: 34, height: 32).contentShape(.rect)
             }
             .disabled(value >= range.upperBound)
-            .accessibilityLabel("Increase \(label)")
+            .accessibilityLabel(Text("Increase \(Text(label))"))
         }
         .buttonStyle(.plain)
         .focusEffectDisabled()
@@ -1227,14 +1275,14 @@ private struct StepperField: View {
 private struct DelayField: View {
     @Binding var milliseconds: Int
     let step: Int
-    let label: String
+    let label: LocalizedStringKey
 
     var body: some View {
         HStack(spacing: 0) {
             Button { milliseconds -= step } label: {
                 Image(systemName: "minus").frame(width: 40, height: 36).contentShape(.rect)
             }
-            .accessibilityLabel("Decrease \(label)")
+            .accessibilityLabel(Text("Decrease \(Text(label))"))
             Text("\(milliseconds) ms")
                 .monospacedDigit()
                 .foregroundStyle(milliseconds == 0 ? Theme.textSecondary : Theme.accentText)
@@ -1244,7 +1292,7 @@ private struct DelayField: View {
             Button { milliseconds += step } label: {
                 Image(systemName: "plus").frame(width: 40, height: 36).contentShape(.rect)
             }
-            .accessibilityLabel("Increase \(label)")
+            .accessibilityLabel(Text("Increase \(Text(label))"))
         }
         .buttonStyle(.plain)
         .focusEffectDisabled()
@@ -1283,7 +1331,7 @@ private struct EqualizerPanel: View {
 
             if isOpen {
                 HStack(alignment: .top, spacing: 8) {
-                    band("Preamp", value: $settings.equalizerPreamp)
+                    band(L("Preamp"), value: $settings.equalizerPreamp)
                     ForEach(0..<Equalizer.bandCount, id: \.self) { index in
                         band(
                             Equalizer.label(for: Equalizer.frequencies.indices.contains(index) ? Equalizer.frequencies[index] : 0),

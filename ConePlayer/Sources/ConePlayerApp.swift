@@ -93,6 +93,7 @@ struct ConePlayerApp: App {
                         .environment(history)
                         .environment(navigation)
                 }
+                .appLanguage()
         }
         .defaultSize(width: 1440, height: 900)
         .windowStyle(.hiddenTitleBar)
@@ -181,6 +182,7 @@ struct ConePlayerApp: App {
                 .environment(library)
                 .environment(history)
                 .environment(playlists)
+                .appLanguage()
         }
     }
 
@@ -246,8 +248,9 @@ enum UITesting {
     /// Music makes macOS ask for media library access, and tests would wait for an answer.
     static var isAnyTest: Bool { isEnabled || isHostingUnitTests }
 
+    static let suite = "com.jeffevertse.ConePlayer.UITesting"
+
     static func freshDefaults() -> UserDefaults {
-        let suite = "com.jeffevertse.ConePlayer.UITesting"
         // A test that relaunches passes -UITestingKeep to see what the first launch saved.
         if !ProcessInfo.processInfo.arguments.contains("-UITestingKeep") {
             UserDefaults.standard.removePersistentDomain(forName: suite)

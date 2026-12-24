@@ -177,11 +177,11 @@ struct AppMark: View {
 /// A 24pt line icon in a 30×28 hit area, as used throughout the Figma.
 struct IconButton: View {
     let systemName: String
-    let label: String
+    let label: LocalizedStringKey
     var tint: Color = Theme.textSecondary
     let action: () -> Void
 
-    init(_ systemName: String, label: String, tint: Color = Theme.textSecondary, action: @escaping () -> Void) {
+    init(_ systemName: String, label: LocalizedStringKey, tint: Color = Theme.textSecondary, action: @escaping () -> Void) {
         self.systemName = systemName
         self.label = label
         self.tint = tint
@@ -231,11 +231,11 @@ private struct Sidebar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(LibrarySection.allCases) { section in
-                row(section.rawValue, systemImage: section.systemImage, isSelected: navigation.section == section) {
+                row(section.title, systemImage: section.systemImage, isSelected: navigation.section == section) {
                     navigation.section = section
                 }
             }
-            row("Add item", systemImage: "plus", isSelected: false) {
+            row(L("Add item"), systemImage: "plus", isSelected: false) {
                 navigation.isImporting = true
             }
             Spacer()

@@ -25,7 +25,7 @@ struct CustomizeControlBarSheet: View {
                     .font(.inter(13))
                     .foregroundStyle(Theme.textSecondary)
                 Picker("Layout", selection: $layout.style) {
-                    ForEach(ControlBarLayout.Style.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    ForEach(ControlBarLayout.Style.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
@@ -98,7 +98,7 @@ private enum DropTarget: Hashable {
 @MainActor
 @Observable
 private final class BarDrag {
-    static let space = "customizeControlBar"
+    nonisolated static let space = "customizeControlBar"
 
     struct Drop: Equatable {
         var payload: DragPayload

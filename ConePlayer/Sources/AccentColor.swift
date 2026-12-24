@@ -23,7 +23,19 @@ enum AccentColor: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    var name: String { rawValue.capitalized }
+    @MainActor var name: String {
+        switch self {
+        case .orange: L("Orange")
+        case .red: L("Red")
+        case .gold: L("Gold")
+        case .green: L("Green")
+        case .cyan: L("Cyan")
+        case .blue: L("Blue")
+        case .purple: L("Purple")
+        case .pink: L("Pink")
+        case .graphite: L("Graphite")
+        }
+    }
 
     /// The shades the app draws with, worked out from the one colour so each keeps the
     /// original's proportions and contrast.

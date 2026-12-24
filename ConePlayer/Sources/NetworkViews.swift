@@ -56,7 +56,7 @@ struct NetworkHome: View {
         .contentMargins(.bottom, player.current == nil || !player.settings.showsMiniplayer ? 0 : 340, for: .scrollContent)
     }
 
-    private func sectionHeader(_ title: String) -> some View {
+    private func sectionHeader(_ title: LocalizedStringKey) -> some View {
         Text(title)
             .font(.inter(16, .medium))
             .foregroundStyle(Theme.textBright)
