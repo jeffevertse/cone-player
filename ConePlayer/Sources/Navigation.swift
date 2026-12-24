@@ -69,6 +69,8 @@ final class Navigation {
     var isImporting = false
     var isSearchFocused = false
     var isOpeningStream = false
+    /// File › Profile › New Profile…
+    var isCreatingProfile = false
     var isShowingOnboarding = false
     var isCustomizingControlBar = false
     /// Add Subtitles, chosen from a menu.

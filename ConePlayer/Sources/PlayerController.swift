@@ -322,8 +322,12 @@ final class PlayerController {
     /// Set while `addToQueue` places new items itself, so they keep the order's place.
     @ObservationIgnored private var isAddingToQueue = false
 
+    /// Whether `playOrder` was last made shuffled, to notice a profile switch changing it.
+    @ObservationIgnored private var orderIsShuffled = false
+
     private func resetPlayOrder() {
         guard !isAddingToQueue else { return }
+        orderIsShuffled = settings.isShuffled
         var generator = SystemRandomNumberGenerator()
         playOrder.reset(queue: queue, current: current, shuffled: settings.isShuffled, using: &generator)
     }
@@ -493,6 +497,8 @@ final class PlayerController {
     /// once a file is playing, so this also runs when playback starts.
     private func applySettings() {
         restartIfEffectsChanged()
+        // Switching profile can turn shuffle on or off.
+        if settings.isShuffled != orderIsShuffled { resetPlayOrder() }
         let rate = Float(settings.playbackRate)
         let audioDelay = settings.audioDelay * 1000
         let subtitleDelay = settings.subtitleDelay * 1000

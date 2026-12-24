@@ -75,6 +75,10 @@ struct ConePlayerApp: App {
                         .environment(settings)
                         .environment(library)
                 }
+                .sheet(isPresented: $navigation.isCreatingProfile) {
+                    NewProfileSheet()
+                        .environment(settings)
+                }
                 .sheet(isPresented: $navigation.isOpeningStream) {
                     NetworkStreamSheet()
                         .environment(player)
@@ -95,6 +99,10 @@ struct ConePlayerApp: App {
                     .keyboardShortcut(shortcuts.menuShortcut(for: .openFile))
                 Button("Open Network Stream…") { navigation.isOpeningStream = true }
                     .keyboardShortcut(shortcuts.menuShortcut(for: .openStream))
+                Divider()
+                ProfileMenu()
+                    .environment(settings)
+                    .environment(navigation)
             }
             CommandGroup(before: .sidebar) {
                 Button("Show Library") { navigation.screen = .library }

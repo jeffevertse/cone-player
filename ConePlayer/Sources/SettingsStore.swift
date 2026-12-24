@@ -194,57 +194,183 @@ final class SettingsStore {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        load()
+        loadProfiles()
+    }
+
+    /// Reads every setting, using the default for any that isn't saved.
+    private func load() {
         isLoading = true
         defer { isLoading = false }
         resumeMode = defaults.string(forKey: "resumeMode").flatMap(ResumeMode.init(rawValue:)) ?? .ask
-        playbackRate = defaults.object(forKey: "playbackRate") as? Double ?? playbackRate
-        jumpInterval = defaults.object(forKey: "jumpInterval") as? Int ?? jumpInterval
-        autoPlayNext = defaults.object(forKey: "autoPlayNext") as? Bool ?? autoPlayNext
+        playbackRate = defaults.object(forKey: "playbackRate") as? Double ?? 1
+        jumpInterval = defaults.object(forKey: "jumpInterval") as? Int ?? 10
+        autoPlayNext = defaults.object(forKey: "autoPlayNext") as? Bool ?? true
         repeatMode = defaults.string(forKey: "repeatMode").flatMap(RepeatMode.init(rawValue:)) ?? .off
         isShuffled = defaults.bool(forKey: "isShuffled")
-        audioDelay = defaults.object(forKey: "audioDelay") as? Int ?? audioDelay
+        audioDelay = defaults.object(forKey: "audioDelay") as? Int ?? 0
         preferredAudioLanguage = defaults.string(forKey: "preferredAudioLanguage") ?? ""
         isEqualizerEnabled = defaults.bool(forKey: "isEqualizerEnabled")
         let preset = defaults.object(forKey: "equalizerPreset") as? Int ?? -1
         equalizerPreset = preset >= 0 ? preset : nil
-        equalizerPreamp = defaults.object(forKey: "equalizerPreamp") as? Float ?? equalizerPreamp
+        equalizerPreamp = defaults.object(forKey: "equalizerPreamp") as? Float ?? 12
         if let bands = defaults.array(forKey: "equalizerBands") as? [Float], bands.count == Equalizer.bandCount {
             equalizerBands = bands
+        } else {
+            equalizerBands = Array(repeating: 0, count: Equalizer.bandCount)
         }
         deinterlace = defaults.string(forKey: "deinterlace").flatMap(Deinterlace.init(rawValue:)) ?? .automatic
         aspectRatio = defaults.string(forKey: "aspectRatio") ?? ""
         videoFit = defaults.string(forKey: "videoFit").flatMap(VideoFit.init(rawValue:)) ?? .fit
         isColorAdjustEnabled = defaults.bool(forKey: "isColorAdjustEnabled")
-        brightness = defaults.object(forKey: "brightness") as? Double ?? brightness
-        contrast = defaults.object(forKey: "contrast") as? Double ?? contrast
-        saturation = defaults.object(forKey: "saturation") as? Double ?? saturation
-        hue = defaults.object(forKey: "hue") as? Double ?? hue
-        gamma = defaults.object(forKey: "gamma") as? Double ?? gamma
+        brightness = defaults.object(forKey: "brightness") as? Double ?? 1
+        contrast = defaults.object(forKey: "contrast") as? Double ?? 1
+        saturation = defaults.object(forKey: "saturation") as? Double ?? 1
+        hue = defaults.object(forKey: "hue") as? Double ?? 0
+        gamma = defaults.object(forKey: "gamma") as? Double ?? 1
         appearance = defaults.string(forKey: "appearance").flatMap(Appearance.init(rawValue:)) ?? .dark
         hasSeenOnboarding = defaults.object(forKey: "hasSeenOnboarding") as? Bool ?? Self.hasEarlierUse(defaults)
         accentColor = defaults.string(forKey: "accentColor").flatMap(AccentColor.init(rawValue:)) ?? .orange
         startScreen = defaults.string(forKey: "startScreen").flatMap(LibrarySection.init(rawValue:)) ?? .home
         libraryLayout = defaults.string(forKey: "libraryLayout").flatMap(LibraryLayout.init(rawValue:)) ?? .grid
-        showsMiniplayer = defaults.object(forKey: "showsMiniplayer") as? Bool ?? showsMiniplayer
+        showsMiniplayer = defaults.object(forKey: "showsMiniplayer") as? Bool ?? true
         controlsAutoHide = defaults.string(forKey: "controlsAutoHide").flatMap(ControlsAutoHide.init(rawValue:)) ?? .always
-        controlsHideDelay = defaults.object(forKey: "controlsHideDelay") as? Int ?? controlsHideDelay
-        if let data = defaults.data(forKey: "controlBarLayout"), let saved = try? JSONDecoder().decode(ControlBarLayout.self, from: data) {
-            controlBarLayout = saved
-        }
-        if let data = defaults.data(forKey: "videoEffects"), let saved = try? JSONDecoder().decode(VideoEffects.self, from: data) {
-            videoEffects = saved
-        }
-        if let data = defaults.data(forKey: "shortcuts"), let saved = try? JSONDecoder().decode(ShortcutMap.self, from: data) {
-            shortcuts = saved
-        }
-        networkCaching = defaults.object(forKey: "networkCaching") as? Double ?? networkCaching
-        savesHistory = defaults.object(forKey: "savesHistory") as? Bool ?? savesHistory
-        hardwareDecoding = defaults.object(forKey: "hardwareDecoding") as? Bool ?? hardwareDecoding
-        keepsStreamsInRecent = defaults.object(forKey: "keepsStreamsInRecent") as? Bool ?? keepsStreamsInRecent
-        volumeStep = defaults.object(forKey: "volumeStep") as? Int ?? volumeStep
-        subtitleDelay = defaults.object(forKey: "subtitleDelay") as? Int ?? subtitleDelay
-        subtitleScale = defaults.object(forKey: "subtitleScale") as? Double ?? subtitleScale
+        controlsHideDelay = defaults.object(forKey: "controlsHideDelay") as? Int ?? 3
+        controlBarLayout = defaults.data(forKey: "controlBarLayout").flatMap { try? JSONDecoder().decode(ControlBarLayout.self, from: $0) } ?? ControlBarLayout()
+        videoEffects = defaults.data(forKey: "videoEffects").flatMap { try? JSONDecoder().decode(VideoEffects.self, from: $0) } ?? VideoEffects()
+        shortcuts = defaults.data(forKey: "shortcuts").flatMap { try? JSONDecoder().decode(ShortcutMap.self, from: $0) } ?? ShortcutMap()
+        networkCaching = defaults.object(forKey: "networkCaching") as? Double ?? 1000
+        savesHistory = defaults.object(forKey: "savesHistory") as? Bool ?? true
+        hardwareDecoding = defaults.object(forKey: "hardwareDecoding") as? Bool ?? true
+        keepsStreamsInRecent = defaults.object(forKey: "keepsStreamsInRecent") as? Bool ?? true
+        volumeStep = defaults.object(forKey: "volumeStep") as? Int ?? 5
+        subtitleDelay = defaults.object(forKey: "subtitleDelay") as? Int ?? 0
+        subtitleScale = defaults.object(forKey: "subtitleScale") as? Double ?? 1
         preferredSubtitleLanguage = defaults.string(forKey: "preferredSubtitleLanguage") ?? ""
+    }
+
+    // MARK: - Profiles
+
+    /// A named set of all the settings above (except the welcome window's flag). The
+    /// current profile's settings are the ones saved under their own keys; the others are
+    /// kept in the `profiles` list until switched to.
+    struct Profile: Identifiable, Equatable, Sendable {
+        let id: String
+        var name: String
+    }
+
+    private(set) var profiles: [Profile] = []
+    private(set) var activeProfileID = ""
+
+    var activeProfile: Profile {
+        profiles.first { $0.id == activeProfileID } ?? Profile(id: activeProfileID, name: "Default")
+    }
+
+    /// Every key a profile holds: all settings but `hasSeenOnboarding`, which is the Mac's.
+    static let profileKeys = [
+        "resumeMode", "playbackRate", "jumpInterval", "autoPlayNext", "repeatMode", "isShuffled",
+        "audioDelay", "preferredAudioLanguage", "isEqualizerEnabled", "equalizerPreset", "equalizerPreamp",
+        "equalizerBands", "deinterlace", "aspectRatio", "videoFit", "isColorAdjustEnabled", "brightness",
+        "contrast", "saturation", "hue", "gamma", "appearance", "accentColor", "startScreen", "libraryLayout",
+        "showsMiniplayer", "controlsAutoHide", "controlsHideDelay", "videoEffects", "controlBarLayout",
+        "shortcuts", "savesHistory", "hardwareDecoding", "networkCaching", "keepsStreamsInRecent",
+        "volumeStep", "subtitleDelay", "subtitleScale", "preferredSubtitleLanguage",
+    ]
+
+    /// Saved settings of the profiles that aren't current, by profile id.
+    @ObservationIgnored private var storedSettings: [String: [String: Any]] = [:]
+
+    private func loadProfiles() {
+        let saved = defaults.array(forKey: "profiles") as? [[String: Any]] ?? []
+        profiles = saved.compactMap { entry in
+            guard let id = entry["id"] as? String, let name = entry["name"] as? String else { return nil }
+            storedSettings[id] = entry["settings"] as? [String: Any] ?? [:]
+            return Profile(id: id, name: name)
+        }
+        if let active = defaults.string(forKey: "activeProfile"), profiles.contains(where: { $0.id == active }) {
+            activeProfileID = active
+        } else if let first = profiles.first {
+            // The saved current profile is gone: carry on with the first, as it is.
+            activeProfileID = first.id
+        } else {
+            // First run with profiles: the settings so far become "Default".
+            let profile = Profile(id: UUID().uuidString, name: "Default")
+            profiles = [profile]
+            activeProfileID = profile.id
+        }
+        saveProfiles()
+    }
+
+    private func saveProfiles() {
+        defaults.set(profiles.map { profile -> [String: Any] in
+            var entry: [String: Any] = ["id": profile.id, "name": profile.name]
+            if profile.id != activeProfileID { entry["settings"] = storedSettings[profile.id] ?? [:] }
+            return entry
+        }, forKey: "profiles")
+        defaults.set(activeProfileID, forKey: "activeProfile")
+    }
+
+    /// The current profile's saved settings.
+    private func currentSettings() -> [String: Any] {
+        var values: [String: Any] = [:]
+        for key in Self.profileKeys {
+            if let value = defaults.object(forKey: key) { values[key] = value }
+        }
+        return values
+    }
+
+    /// Switches every setting to the profile's, keeping the current profile's to come back to.
+    func switchToProfile(_ id: String) {
+        guard id != activeProfileID, profiles.contains(where: { $0.id == id }) else { return }
+        storedSettings[activeProfileID] = currentSettings()
+        let incoming = storedSettings[id] ?? [:]
+        for key in Self.profileKeys {
+            if let value = incoming[key] { defaults.set(value, forKey: key) } else { defaults.removeObject(forKey: key) }
+        }
+        storedSettings[id] = nil
+        activeProfileID = id
+        saveProfiles()
+        load()
+        applyAppearance()
+        onChange?()
+    }
+
+    /// A new profile starting as a copy of the current one's settings, switched to.
+    @discardableResult
+    func createProfile(named name: String) -> Profile {
+        let profile = Profile(id: UUID().uuidString, name: uniqueProfileName(name))
+        storedSettings[profile.id] = currentSettings()
+        profiles.append(profile)
+        saveProfiles()
+        switchToProfile(profile.id)
+        return profile
+    }
+
+    func renameProfile(_ id: String, to name: String) {
+        guard let index = profiles.firstIndex(where: { $0.id == id }) else { return }
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed != profiles[index].name else { return }
+        profiles[index].name = uniqueProfileName(trimmed, excluding: id)
+        saveProfiles()
+    }
+
+    /// Deletes a profile that isn't the current one.
+    func deleteProfile(_ id: String) {
+        guard id != activeProfileID else { return }
+        profiles.removeAll { $0.id == id }
+        storedSettings[id] = nil
+        saveProfiles()
+    }
+
+    /// `name`, or with a number after it if another profile has it ("Movies 2").
+    func uniqueProfileName(_ name: String, excluding id: String? = nil) -> String {
+        let base = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let names = Set(profiles.filter { $0.id != id }.map { $0.name.lowercased() })
+        let start = base.isEmpty ? "Profile" : base
+        guard names.contains(start.lowercased()) else { return start }
+        var number = 2
+        while names.contains("\(start) \(number)".lowercased()) { number += 1 }
+        return "\(start) \(number)"
     }
 
     /// Loads a VLC equalizer preset into the bands.

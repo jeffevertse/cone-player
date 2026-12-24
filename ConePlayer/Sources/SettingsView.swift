@@ -3,6 +3,7 @@ import SwiftUI
 /// The Settings window (⌘,), built to the Figma's "Settings – …" frames.
 struct SettingsView: View {
     enum Pane: String, CaseIterable, Identifiable, Codable {
+        case profiles = "Profiles"
         case interface = "Interface"
         case privacy = "Privacy"
         case controls = "Controls"
@@ -21,7 +22,7 @@ struct SettingsView: View {
         /// Sidebar group, as in the Figma: App, Media, System.
         var group: String {
             switch self {
-            case .interface, .privacy, .controls, .updates: "App"
+            case .profiles, .interface, .privacy, .controls, .updates: "App"
             case .playback, .video, .audio, .subtitles, .library: "Media"
             case .network, .performance, .recording: "System"
             }
@@ -29,6 +30,7 @@ struct SettingsView: View {
 
         var title: String {
             switch self {
+            case .profiles: "Profiles"
             case .interface: "Interface"
             case .privacy: "Privacy"
             case .controls: "Keyboard Shortcuts"
@@ -46,6 +48,7 @@ struct SettingsView: View {
 
         var systemImage: String {
             switch self {
+            case .profiles: "person.crop.circle"
             case .interface: "cursorarrow"
             case .privacy: "hand.raised"
             case .controls: "keyboard"
@@ -84,6 +87,7 @@ struct SettingsView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 20) {
                         switch pane {
+                        case .profiles: ProfilesPane()
                         case .interface: InterfacePane()
                         case .privacy: PrivacyPane()
                         case .controls: ControlsPane()
@@ -157,6 +161,89 @@ struct SettingsView: View {
 }
 
 // MARK: - Panes
+
+/// Settings › Profiles: switch, rename, delete and add profiles. Every other pane edits the
+/// current profile.
+private struct ProfilesPane: View {
+    @Environment(SettingsStore.self) private var settings
+    @State private var isCreating = false
+    @State private var renaming: SettingsStore.Profile?
+    @State private var newName = ""
+    @State private var deleting: SettingsStore.Profile?
+
+    var body: some View {
+        SettingsSection("Profiles") {
+            Text("Each profile keeps its own settings: playback, audio, video, subtitles, effects, interface, control bar and keyboard shortcuts. Recent, resume points and playlists are shared. The other panes change the current profile.")
+                .font(.inter(13))
+                .foregroundStyle(Theme.textMuted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 12)
+            VStack(spacing: 2) {
+                ForEach(settings.profiles) { profile in
+                    row(profile)
+                }
+            }
+            Button("New Profile…") { isCreating = true }
+                .accessibilityIdentifier("profiles.new")
+                .padding(.top, 12)
+        }
+        .sheet(isPresented: $isCreating) { NewProfileSheet() }
+        .alert("Rename Profile", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            TextField("Name", text: $newName)
+            Button("Cancel", role: .cancel) { renaming = nil }
+            Button("Rename") {
+                if let renaming { settings.renameProfile(renaming.id, to: newName) }
+                renaming = nil
+            }
+        }
+        .confirmationDialog(
+            "Delete “\(deleting?.name ?? "")”?",
+            isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+            presenting: deleting
+        ) { profile in
+            Button("Delete Profile", role: .destructive) { settings.deleteProfile(profile.id) }
+                .accessibilityIdentifier("profiles.confirmDelete")
+        } message: { _ in
+            Text("Its settings are deleted. Recent, resume points and playlists aren't affected.")
+        }
+    }
+
+    private func row(_ profile: SettingsStore.Profile) -> some View {
+        let isCurrent = profile.id == settings.activeProfileID
+        return HStack(spacing: 10) {
+            Image(systemName: "checkmark")
+                .foregroundStyle(Theme.accentText)
+                .opacity(isCurrent ? 1 : 0)
+                .accessibilityHidden(true)
+            Text(profile.name)
+                .foregroundStyle(isCurrent ? Theme.textPrimary : Theme.textSecondary)
+            if isCurrent {
+                Text("Current")
+                    .font(.inter(12))
+                    .foregroundStyle(Theme.textMuted)
+            }
+            Spacer()
+            if !isCurrent {
+                Button("Switch To") { settings.switchToProfile(profile.id) }
+                    .accessibilityIdentifier("profiles.switch.\(profile.name)")
+            }
+            Button("Rename…") {
+                newName = profile.name
+                renaming = profile
+            }
+            .accessibilityIdentifier("profiles.rename.\(profile.name)")
+            Button("Delete…", role: .destructive) { deleting = profile }
+                .disabled(isCurrent)
+                .help(isCurrent ? "Switch to another profile to delete this one." : "Delete this profile and its settings.")
+                .accessibilityIdentifier("profiles.delete.\(profile.name)")
+        }
+        .padding(.horizontal, 12)
+        .frame(height: 40)
+        .background(isCurrent ? Theme.selectedFill : Theme.panel, in: .rect(cornerRadius: 4))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("profiles.row.\(profile.name)")
+    }
+}
 
 private struct PlaybackPane: View {
     @Environment(SettingsStore.self) private var settings
