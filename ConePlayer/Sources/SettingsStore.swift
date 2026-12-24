@@ -55,6 +55,9 @@ final class SettingsStore {
     var jumpInterval: Int = 10 { didSet { changed("jumpInterval", jumpInterval) } }
     /// Play the next item in the list when one finishes.
     var autoPlayNext = true { didSet { changed("autoPlayNext", autoPlayNext) } }
+    /// Change these through the player, which keeps its play order in step.
+    var repeatMode: RepeatMode = .off { didSet { changed("repeatMode", repeatMode.rawValue) } }
+    var isShuffled = false { didSet { changed("isShuffled", isShuffled) } }
 
     // MARK: Audio
 
@@ -197,6 +200,8 @@ final class SettingsStore {
         playbackRate = defaults.object(forKey: "playbackRate") as? Double ?? playbackRate
         jumpInterval = defaults.object(forKey: "jumpInterval") as? Int ?? jumpInterval
         autoPlayNext = defaults.object(forKey: "autoPlayNext") as? Bool ?? autoPlayNext
+        repeatMode = defaults.string(forKey: "repeatMode").flatMap(RepeatMode.init(rawValue:)) ?? .off
+        isShuffled = defaults.bool(forKey: "isShuffled")
         audioDelay = defaults.object(forKey: "audioDelay") as? Int ?? audioDelay
         preferredAudioLanguage = defaults.string(forKey: "preferredAudioLanguage") ?? ""
         isEqualizerEnabled = defaults.bool(forKey: "isEqualizerEnabled")

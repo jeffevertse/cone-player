@@ -1,12 +1,11 @@
 import Foundation
 
 /// One thing the control bar can show, from the Figma's "Customize Player" palette.
-/// Left out because the player can't do them yet: Repeat, Shuffle, Snapshot, Picture in
-/// Picture, HDR, Zoom, Right Sidebar, Thumbnail, Artist and Playlist Name, Chapters,
+/// Left out because the player can't do them yet: Snapshot, Picture in Picture, HDR, Zoom, Right Sidebar, Thumbnail, Artist and Playlist Name, Chapters,
 /// Favorite and Bookmarks.
 enum ControlItem: String, Codable, CaseIterable, Identifiable, Sendable {
     case spacer, divider
-    case previous, jumpBack, playPause, jumpForward, next, stop, replay
+    case previous, jumpBack, playPause, jumpForward, next, stop, replay, repeatMode, shuffle
     case volume, playbackSpeed, audioTrack, subtitles, record, queue, fullScreen
     case title, folderName, properties, goHome, playlists, settings, quit
 
@@ -27,6 +26,8 @@ enum ControlItem: String, Codable, CaseIterable, Identifiable, Sendable {
         case .next: "Next"
         case .stop: "Stop"
         case .replay: "Replay"
+        case .repeatMode: "Repeat"
+        case .shuffle: "Shuffle"
         case .volume: "Volume"
         case .playbackSpeed: "Playback Speed"
         case .audioTrack: "Audio Track"
@@ -55,6 +56,8 @@ enum ControlItem: String, Codable, CaseIterable, Identifiable, Sendable {
         case .next: "forward.end.fill"
         case .stop: "stop.fill"
         case .replay: "arrow.counterclockwise"
+        case .repeatMode: "repeat"
+        case .shuffle: "shuffle"
         case .volume: "speaker.wave.2"
         case .playbackSpeed: "gauge.with.dots.needle.67percent"
         case .audioTrack: "waveform"

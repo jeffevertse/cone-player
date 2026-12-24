@@ -13,7 +13,11 @@ final class PlayerController {
     }
 
     private(set) var current: MediaItem?
-    private(set) var queue: [MediaItem] = []
+    private(set) var queue: [MediaItem] = [] {
+        didSet { if queue != oldValue { resetPlayOrder() } }
+    }
+    /// The order `queue` plays in: shuffled or not. `next` and `previous` walk it.
+    private(set) var playOrder = PlayOrder()
     private(set) var isPlaying = false
     private(set) var elapsed: Duration = .zero
     private(set) var duration: Duration = .zero
@@ -122,8 +126,9 @@ final class PlayerController {
         guard item.isStream || FileManager.default.isReadableFile(atPath: item.url.path) else {
             generation += 1
             vlc.run { $0.stop() }
-            if let queue { self.queue = queue }
+            // Current first: a new queue's shuffled order starts with it.
             current = item
+            if let queue { self.queue = queue }
             displayTitle = item.title
             artwork = nil
             isPlaying = false
@@ -135,9 +140,10 @@ final class PlayerController {
             return
         }
         if item.isStream && settings.keepsStreamsInRecent && settings.savesHistory { history.touch(item) }
+        // Current first: a new queue's shuffled order starts with it.
+        current = item
         if let queue { self.queue = queue } else if !self.queue.contains(item) { self.queue = [item] }
         errorMessage = nil
-        current = item
         displayTitle = item.title
         artwork = nil
         loadedArtworkURL = nil
@@ -281,23 +287,77 @@ final class PlayerController {
             if let first = items.first { play(first, in: items) }
             return
         }
-        for item in items where !queue.contains(item) { queue.append(item) }
+        let added = items.filter { !queue.contains($0) }
+        guard !added.isEmpty else { return }
+        isAddingToQueue = true
+        defer { isAddingToQueue = false }
+        queue += added
+        var generator = SystemRandomNumberGenerator()
+        playOrder.add(added, after: current, shuffled: settings.isShuffled, using: &generator)
     }
 
-    var hasNext: Bool { index.map { $0 + 1 < queue.count } ?? false }
-    var hasPrevious: Bool { index.map { $0 > 0 } ?? false }
+    // MARK: - Repeat and shuffle
 
+    var repeatMode: RepeatMode { settings.repeatMode }
+    var isShuffled: Bool { settings.isShuffled }
+
+    func setRepeatMode(_ mode: RepeatMode) {
+        settings.repeatMode = mode
+        nowPlaying.update()
+    }
+
+    /// Off → All → One, as the control bar's button does.
+    func cycleRepeatMode() { setRepeatMode(repeatMode.following) }
+
+    /// Turning shuffle on keeps the current item playing and shuffles the rest after it.
+    func setShuffled(_ shuffled: Bool) {
+        guard shuffled != settings.isShuffled else { return }
+        settings.isShuffled = shuffled
+        resetPlayOrder()
+        nowPlaying.update()
+    }
+
+    func toggleShuffle() { setShuffled(!isShuffled) }
+
+    /// Set while `addToQueue` places new items itself, so they keep the order's place.
+    @ObservationIgnored private var isAddingToQueue = false
+
+    private func resetPlayOrder() {
+        guard !isAddingToQueue else { return }
+        var generator = SystemRandomNumberGenerator()
+        playOrder.reset(queue: queue, current: current, shuffled: settings.isShuffled, using: &generator)
+    }
+
+    // MARK: - Next and previous
+
+    private var nextItem: MediaItem? {
+        current.flatMap { playOrder.item(after: $0, wraps: repeatMode == .all) }
+    }
+
+    var hasNext: Bool { nextItem != nil }
+    var hasPrevious: Bool {
+        current.flatMap { playOrder.item(before: $0, wraps: repeatMode == .all) } != nil
+    }
+
+    /// Plays the next item in the play order. With Repeat All it goes round again, in a
+    /// new random order when shuffled. Repeat One doesn't stop it moving on.
     func next() {
-        guard let index, index + 1 < queue.count else { return }
-        play(queue[index + 1])
+        guard let current, let next = nextItem else { return }
+        if isShuffled, repeatMode == .all, current == playOrder.items.last, playOrder.items.count > 1 {
+            var generator = SystemRandomNumberGenerator()
+            playOrder.reshuffle(avoidingFirst: current, using: &generator)
+            if let first = playOrder.items.first { play(first) }
+            return
+        }
+        play(next)
     }
 
     /// Restarts the current item if it has played a few seconds, otherwise goes back one.
     func previous() {
         if elapsed > .seconds(3) || !hasPrevious {
             vlc.run { $0.position = 0 }
-        } else if let index {
-            play(queue[index - 1])
+        } else if let current, let previous = playOrder.item(before: current, wraps: repeatMode == .all) {
+            play(previous)
         }
     }
 
@@ -384,8 +444,6 @@ final class PlayerController {
         current = nil
         queue = []
     }
-
-    private var index: Int? { current.flatMap { queue.firstIndex(of: $0) } }
 
     // MARK: - Settings
 
@@ -555,7 +613,9 @@ final class PlayerController {
             let reachedEnd = duration == .zero || snapshot.position >= 0.9 || duration - elapsed < .seconds(3)
             if reachedEnd {
                 if let current, duration > .zero, settings.savesHistory { history.markFinished(current) }
-                if hasNext && settings.autoPlayNext {
+                if repeatMode == .one, let current {
+                    play(current, startingAt: .zero)
+                } else if hasNext && settings.autoPlayNext {
                     next()
                 } else {
                     isAtEnd = true

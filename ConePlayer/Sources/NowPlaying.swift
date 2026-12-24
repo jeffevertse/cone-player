@@ -19,6 +19,22 @@ final class NowPlaying {
         register(commands.previousTrackCommand) { $0.previous() }
         register(commands.skipForwardCommand) { $0.jumpForward() }
         register(commands.skipBackwardCommand) { $0.jumpBack() }
+        commands.changeRepeatModeCommand.addTarget { [weak self] event in
+            guard let event = event as? MPChangeRepeatModeCommandEvent else { return .commandFailed }
+            let mode: RepeatMode = switch event.repeatType {
+            case .one: .one
+            case .all: .all
+            default: .off
+            }
+            Task { @MainActor in self?.player?.setRepeatMode(mode) }
+            return .success
+        }
+        commands.changeShuffleModeCommand.addTarget { [weak self] event in
+            guard let event = event as? MPChangeShuffleModeCommandEvent else { return .commandFailed }
+            let shuffled = event.shuffleType != .off
+            Task { @MainActor in self?.player?.setShuffled(shuffled) }
+            return .success
+        }
         commands.changePlaybackPositionCommand.addTarget { [weak self] event in
             guard let event = event as? MPChangePlaybackPositionCommandEvent else { return .commandFailed }
             let seconds = event.positionTime
@@ -45,6 +61,19 @@ final class NowPlaying {
         guard let player, let item = player.current else {
             clear()
             return
+        }
+        let commands = MPRemoteCommandCenter.shared()
+        let repeatType: MPRepeatType = switch player.repeatMode {
+        case .off: .off
+        case .all: .all
+        case .one: .one
+        }
+        let shuffleType: MPShuffleType = player.isShuffled ? .items : .off
+        if commands.changeRepeatModeCommand.currentRepeatType != repeatType {
+            commands.changeRepeatModeCommand.currentRepeatType = repeatType
+        }
+        if commands.changeShuffleModeCommand.currentShuffleType != shuffleType {
+            commands.changeShuffleModeCommand.currentShuffleType = shuffleType
         }
         let elapsed = Double(player.elapsed.components.seconds)
         let duration = Double(player.duration.components.seconds)
@@ -77,7 +106,6 @@ final class NowPlaying {
         center.nowPlayingInfo = info
         center.playbackState = player.isPlaying ? .playing : .paused
 
-        let commands = MPRemoteCommandCenter.shared()
         commands.nextTrackCommand.isEnabled = player.hasNext
         commands.skipForwardCommand.preferredIntervals = [NSNumber(value: player.settings.jumpInterval)]
         commands.skipBackwardCommand.preferredIntervals = [NSNumber(value: player.settings.jumpInterval)]

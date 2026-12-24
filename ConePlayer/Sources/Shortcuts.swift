@@ -86,7 +86,7 @@ struct Shortcut: Codable, Hashable, Sendable {
 
 /// Everything that has a keyboard shortcut, with its default.
 enum ShortcutAction: String, CaseIterable, Identifiable, Codable, Sendable {
-    case playPause, stop, next, previous, jumpForward, jumpBack
+    case playPause, stop, next, previous, jumpForward, jumpBack, repeatMode, shuffle
     case volumeUp, volumeDown, mute, record
     case toggleFullScreen, showLibrary, showPlayer, find
     case openFile, openStream
@@ -101,7 +101,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable, Sendable {
 
     var group: Group {
         switch self {
-        case .playPause, .stop, .next, .previous, .jumpForward, .jumpBack, .volumeUp, .volumeDown, .mute, .record: .playback
+        case .playPause, .stop, .next, .previous, .jumpForward, .jumpBack, .repeatMode, .shuffle, .volumeUp, .volumeDown, .mute, .record: .playback
         case .toggleFullScreen, .showLibrary, .showPlayer, .find: .basic
         case .openFile, .openStream: .files
         }
@@ -115,6 +115,8 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable, Sendable {
         case .previous: "Previous"
         case .jumpForward: "Jump Forward"
         case .jumpBack: "Jump Back"
+        case .repeatMode: "Repeat (Off, All, One)"
+        case .shuffle: "Shuffle"
         case .volumeUp: "Volume Up"
         case .volumeDown: "Volume Down"
         case .mute: "Mute"
@@ -128,8 +130,9 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable, Sendable {
         }
     }
 
-    /// Full screen is the system's View menu item; its shortcut here works from the key handler.
-    var hasMenuItem: Bool { self != .toggleFullScreen }
+    /// Full screen is the system's View menu item, and Repeat's menu item picks one mode
+    /// rather than stepping through them; their shortcuts work from the key handler.
+    var hasMenuItem: Bool { self != .toggleFullScreen && self != .repeatMode }
 
     var defaultShortcut: Shortcut? {
         switch self {
@@ -139,6 +142,8 @@ enum ShortcutAction: String, CaseIterable, Identifiable, Codable, Sendable {
         case .previous: Shortcut("left", command: true, option: true)
         case .jumpForward: Shortcut("right", command: true)
         case .jumpBack: Shortcut("left", command: true)
+        case .repeatMode: Shortcut("l", command: true)
+        case .shuffle: Shortcut("s", command: true, option: true)
         case .volumeUp: Shortcut("up", command: true)
         case .volumeDown: Shortcut("down", command: true)
         case .mute: Shortcut("down", command: true, option: true)

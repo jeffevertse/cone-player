@@ -133,6 +133,15 @@ struct ConePlayerApp: App {
                 Button("Jump Back \(settings.jumpInterval)s") { player.jumpBack() }
                     .keyboardShortcut(shortcuts.menuShortcut(for: .jumpBack))
                 Divider()
+                // ⌘L (Repeat in Settings › Shortcuts) steps through these from the key handler.
+                Picker("Repeat", selection: Binding(get: { player.repeatMode }, set: { player.setRepeatMode($0) })) {
+                    ForEach(RepeatMode.allCases, id: \.self) { mode in
+                        Text(mode.title).tag(mode)
+                    }
+                }
+                Toggle("Shuffle", isOn: Binding(get: { player.isShuffled }, set: { player.setShuffled($0) }))
+                    .keyboardShortcut(shortcuts.menuShortcut(for: .shuffle))
+                Divider()
                 Button("Volume Up") { player.volumeUp() }
                     .keyboardShortcut(shortcuts.menuShortcut(for: .volumeUp))
                 Button("Volume Down") { player.volumeDown() }

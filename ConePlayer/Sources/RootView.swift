@@ -277,6 +277,8 @@ enum KeyShortcutMonitor {
         case .previous: player.previous()
         case .jumpForward: player.jumpForward()
         case .jumpBack: player.jumpBack()
+        case .repeatMode: player.cycleRepeatMode()
+        case .shuffle: player.toggleShuffle()
         case .volumeUp: player.volumeUp()
         case .volumeDown: player.volumeDown()
         case .mute: player.toggleMute()

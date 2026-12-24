@@ -93,6 +93,20 @@ struct ControlBar: View {
             }
         case .replay:
             IconButton("arrow.counterclockwise", label: "Replay") { player.seek(toSeconds: 0) }
+        case .repeatMode:
+            IconButton(
+                player.repeatMode == .one ? "repeat.1" : "repeat",
+                label: "Repeat: \(player.repeatMode.title)",
+                tint: player.repeatMode == .off ? Theme.textSecondary : Theme.accentText
+            ) { player.cycleRepeatMode() }
+            .accessibilityIdentifier("controlbar.Repeat")
+        case .shuffle:
+            IconButton(
+                "shuffle",
+                label: player.isShuffled ? "Shuffle: On" : "Shuffle: Off",
+                tint: player.isShuffled ? Theme.accentText : Theme.textSecondary
+            ) { player.toggleShuffle() }
+            .accessibilityIdentifier("controlbar.Shuffle")
         case .volume:
             volume
         case .playbackSpeed:
@@ -538,7 +552,8 @@ private struct QueueList: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 2) {
-                ForEach(player.queue) { item in
+                // In the order it plays, so with shuffle on it shows what's coming.
+                ForEach(player.playOrder.items) { item in
                     Button { player.play(item) } label: {
                         Text(item.fileName)
                             .font(.inter(14))
